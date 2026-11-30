@@ -85,3 +85,28 @@ def test_list_tasks_pagination_validation(client):
     headers = register_and_login(client, "alice@example.com", "qwerty123")
     response = client.get("/tasks", params={"limit": 0, "offset": -1}, headers=headers)
     assert response.status_code == 422
+
+
+def test_toggle_task_done(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+   bob = register_and_login(client, "bobe@mail.comm", "qwerty123bob")
+
+   created_task = client.post(
+      "/tasks",
+      json={"title":"Проверка toggle", "done": False},
+      headers=alice,
+  ).json()
+   task_id = created_task["id"]
+
+   alice_toggle_task_done_true = client.patch(f"/tasks/{task_id}/toggle", headers=alice)
+   assert alice_toggle_task_done_true.status_code == 200
+   assert client.get(f"/tasks/{task_id}", headers=alice).json()["done"] is True
+
+   alice_toggle_task_done_false = client.patch(f"/tasks/{task_id}/toggle", headers=alice)
+   assert alice_toggle_task_done_false.status_code == 200
+   assert client.get(f"/tasks/{task_id}", headers=alice).json()["done"] is False
+
+   res_bob = client.patch(f"/tasks/{task_id}/toggle", headers=bob)
+   assert res_bob.status_code == 404
+
+   

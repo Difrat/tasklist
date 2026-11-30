@@ -75,3 +75,12 @@ def delete_task(
   current_user: models.User = Depends(get_current_user),
 ):
   service.delete(task_id, current_user.id)
+
+
+@router.patch("/{task_id}/toggle", response_model=Task)
+def toggle_task(
+    task_id: int,
+    service: TaskService = Depends(get_task_service),
+    current_user: models.User = Depends(get_current_user),
+):
+    return service.toggle_done(task_id, current_user.id)
