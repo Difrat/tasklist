@@ -1,3 +1,4 @@
+import models
 from fastapi import HTTPException
  
 from repositories.tasks import TaskRepository
@@ -39,6 +40,12 @@ class TaskService:
 
   def delete_completed(self, user_id: int) -> int:
       return self.repo.delete_completed(user_id)
+
+
+  def toggle_done(self, task_id: int, user_id: int) -> models.Task:
+      task = self.get_or_404(task_id, user_id)
+      task.done = not task.done
+      return self.repo.save(task)
 
 
  
