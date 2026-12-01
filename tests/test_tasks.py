@@ -109,4 +109,17 @@ def test_toggle_task_done(client):
    res_bob = client.patch(f"/tasks/{task_id}/toggle", headers=bob)
    assert res_bob.status_code == 404
 
+def test_search_task(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+   client.post("/tasks", json={"title": "Активная задача", "done": False}, headers=alice)
+
+   task = client.get("/tasks", params={"search": "задача"}, headers=alice)
+
+   assert task.status_code == 200
+   assert len(task.json()) == 1
+   assert task.json()[0]["title"] == "Активная задача"
+
+
+
    

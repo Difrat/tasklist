@@ -24,12 +24,13 @@ def get_task_service(
 @router.get("", response_model=list[Task])
 def get_tasks(
   done: bool | None = None,
+  search: str | None = Query(default=None, min_length=1, max_length=100),
   limit: int = Query(default=10, ge=1, le=100),
   offset: int = Query(default=0, ge=0),
   service: TaskService = Depends(get_task_service),
   current_user: models.User = Depends(get_current_user),
 ):
-  return service.list(user_id=current_user.id, done=done, limit=limit, offset=offset)
+  return service.list(user_id=current_user.id, done=done, search=search, limit=limit, offset=offset)
  
  
 @router.get("/{task_id}", response_model=Task)
