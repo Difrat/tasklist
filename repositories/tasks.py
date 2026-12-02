@@ -54,3 +54,10 @@ class TaskRepository:
         )
         self.db.commit()
         return deleted_count
+
+  def get_stats(self, user_id: int) -> dict[str, int]:
+     query = self.db.query(models.Task).filter(models.Task.owner_id == user_id)
+     total = query.count()
+     completed = query.filter(models.Task.done.is_(True)).count()
+     active = total - completed
+     return {"total": total, "completed": completed, "active": active}
