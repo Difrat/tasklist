@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
- 
+
+import models
 from database import get_db
+from dependencies import get_current_user
 from repositories.users import UserRepository
 from schemas import UserCreate, UserOut, TokenOut
 from services.auth import AuthService
@@ -33,4 +35,8 @@ def login(
   service: AuthService = Depends(get_auth_service),
 ):
   return service.authenticate(payload.email, payload.password)
+
+@router.get('/me', response_model=UserOut)
+def get_me(current_user: models.User = Depends(get_current_user),):
+  return current_user
  
