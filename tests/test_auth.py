@@ -1,3 +1,6 @@
+from helpers import register_and_login
+
+
 def test_register_duplicate_email_409(client):
   payload = {"email": "alice@example.com", "password": "qwerty123"}
   client.post("/auth/register", json=payload)
@@ -19,3 +22,21 @@ def test_login_wrong_password_401(client):
   )
  
   assert response.status_code == 401
+
+
+def test_get_me(client):
+
+  headers = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+  response = client.get("/auth/me", headers=headers)
+  assert response.status_code == 200
+  
+  data = response.json()
+  assert data["email"] == "alice@example.com"
+  assert isinstance(data["id"], int)
+  assert "password_hash" not in data
+
+
+def test_get_me_unauthorized(client):
+    response = client.get("/auth/me")
+    assert response.status_code == 401
