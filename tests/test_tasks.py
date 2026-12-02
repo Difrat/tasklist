@@ -121,5 +121,24 @@ def test_search_task(client):
    assert task.json()[0]["title"] == "Активная задача"
 
 
-
+def test_get_stats(client):
    
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+   bob = register_and_login(client, "bob@example.com", "qwerty123")
+
+   emp_result = client.get("/tasks/stats", headers=alice)
+   assert emp_result.status_code == 200
+   assert emp_result.json() == {"total": 0, "completed": 0, "active": 0}
+
+   client.post("/tasks", json={"title": "Купить молоко", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "Накормить жирафа", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "Купить стремянку для коромления жирафа", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "Не ходить туда куда запрещено", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "Доказать задачу тысячелетия", "done": False}, headers=alice)
+   client.post("/tasks", json={"title": "Доказать задачу тысячелетия", "done": False}, headers=bob)
+
+   result = client.get("/tasks/stats", headers=alice)
+   assert result.status_code == 200
+   assert result.json() == {"total": 5, "completed": 4, "active": 1}
+   
+

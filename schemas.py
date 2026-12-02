@@ -37,3 +37,9 @@ class UserOut(BaseModel):
 class TokenOut(BaseModel):
   access_token: str
   token_type: str = "bearer"
+
+
+class TaskStatsOut(BaseModel):
+    total: int
+    completed: int
+    active: int

@@ -54,5 +54,8 @@ class TaskService:
       task.done = not task.done
       return self.repo.save(task)
 
+  def get_stats(self, user_id: int) -> dict[str, int]:
+      return self.repo.get_stats(user_id)
+
 
  

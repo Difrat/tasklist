@@ -5,7 +5,7 @@ import models
 from database import get_db
 from dependencies import get_current_user
 from repositories.tasks import TaskRepository
-from schemas import Task, TaskCreate, TaskUpdate
+from schemas import Task, TaskCreate, TaskUpdate, TaskStatsOut
 from services.tasks import TaskService
  
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -32,7 +32,14 @@ def get_tasks(
 ):
   return service.list(user_id=current_user.id, done=done, search=search, limit=limit, offset=offset)
  
- 
+@router.get("/stats", response_model=TaskStatsOut)
+def get_stats(
+  service: TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user)
+  ):
+  return service.get_stats(current_user.id)
+
+
 @router.get("/{task_id}", response_model=Task)
 def get_task(
   task_id: int,
@@ -50,7 +57,7 @@ def create_task(
 ):
   return service.create(payload, current_user.id)
  
- 
+
 @router.patch("/{task_id}", response_model=Task)
 def update_task(
   task_id: int,
@@ -59,6 +66,7 @@ def update_task(
   current_user: models.User = Depends(get_current_user),
 ):
   return service.update(task_id, payload, current_user.id)
+
  
 @router.delete("/completed", status_code=200)
 def delete_completed(
@@ -85,3 +93,5 @@ def toggle_task(
     current_user: models.User = Depends(get_current_user),
 ):
     return service.toggle_done(task_id, current_user.id)
+
+
