@@ -1,9 +1,16 @@
-from sqlalchemy import Boolean, Integer, String, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Boolean, Integer, String, ForeignKey, Column, UniqueConstraint, Table
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
  
 from database import Base
  
+task_tags = Table(
+    "task_tags",
+    Base.metadata,
+    Column("task_id", Integer, ForeignKey("tasks.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", Integer,ForeignKey("tags.id", ondelete="CASCADE"), primary_key= True)
+)
+
  
 class Task(Base):
     __tablename__ = "tasks"
@@ -16,6 +23,8 @@ class Task(Base):
         Integer, ForeignKey("users.id"), nullable=False
     )
 
+    tags: Mapped[list["Tag"]] = relationship("Tag", secondary=task_tags, back_populates="tasks")
+
 
 class User(Base):
     __tablename__ = "users"
@@ -23,3 +32,14 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String, nullable=False)
+
+class Tag(Base):
+    __tablename__ = "tags"
+    __table_args__ = (UniqueConstraint("owner_id", "name", name="uq_tag_owner_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(50), nullable=False)
+    owner_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    tasks: Mapped[list["Task"]] = relationship("Task", secondary=task_tags, back_populates="tags")
+

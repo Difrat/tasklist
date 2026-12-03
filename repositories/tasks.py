@@ -7,17 +7,23 @@ class TaskRepository:
   def __init__(self, db: Session):
       self.db = db
  
-  def list(self, 
+  def get_all(self, 
             user_id: int,
             done: bool | None, 
             search: str | None,
             limit: int, 
-            offset: int = 0,) -> list[models.Task]:
+            offset: int = 0,
+            tag: str | None = None,
+    ) -> list[models.Task]:
     query = self.db.query(models.Task).filter(models.Task.owner_id == user_id)
+
     if done is not None:
         query = query.filter(models.Task.done == done)
     if search:
        query = query.filter(models.Task.title.ilike(f"%{search.strip()}%"))
+    if tag:
+       query = query.filter(models.Task.tags.any(models.Tag.name == tag.strip()))
+
     return query.order_by(models.Task.id).offset(offset).limit(limit).all()
  
   def get_by_id(self, task_id: int, user_id: int) -> models.Task | None:
@@ -27,8 +33,12 @@ class TaskRepository:
         .first()
     )
  
-  def create(self, owner_id: int, title: str, done: bool) -> models.Task:
-    task = models.Task(owner_id=owner_id, title=title, done=done)
+  def create(self, 
+             owner_id: int, 
+             title: str, 
+             done: bool,
+             tags: list[models.Tag] | None = None,) -> models.Task:
+    task = models.Task(owner_id=owner_id, title=title, done=done, tags=tags or [])
     self.db.add(task)
     self.db.commit()
     self.db.refresh(task)
