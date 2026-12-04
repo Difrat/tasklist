@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --bg-main: #E7ECE8;
+  --bg-card: #EEF2EF;
+  --text-main: #1F2A24;
+  --text-muted: #5C6B62;
+  --border-subtle: rgba(72, 110, 89, 0.16);
+  --shadow-raised: 6px 6px 14px rgba(31, 42, 36, 0.08), -4px -4px 10px rgba(255, 255, 255, 0.75);
+  --shadow-inset: inset 3px 3px 6px rgba(31, 42, 36, 0.09), inset -3px -3px 6px rgba(255, 255, 255, 0.8);
+
+  /* Триада Иттена */
+  --itten-sage: #486E59;
+  --itten-terracotta: #C76B43;
+  --itten-plum: #78668C;
+
+  --tag-bg: rgba(120, 102, 140, 0.14);
+  --tag-text: #59496B;
+  --tag-border: rgba(120, 102, 140, 0.32);
+}
+
+.dark {
+  --bg-main: #181F1C;
+  --bg-card: #202925;
+  --text-main: #E6ECE8;
+  --text-muted: #93A39A;
+  --border-subtle: rgba(147, 163, 154, 0.14);
+  --shadow-raised: 6px 6px 16px rgba(0, 0, 0, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.03);
+  --shadow-inset: inset 3px 3px 7px rgba(0, 0, 0, 0.4), inset -2px -2px 5px rgba(255, 255, 255, 0.03);
+
+  --itten-sage: #6EA185;
+  --itten-terracotta: #DF845C;
+  --itten-plum: #9E8BB3;
+
+  --tag-bg: rgba(158, 139, 179, 0.18);
+  --tag-text: #D2C4E3;
+  --tag-border: rgba(158, 139, 179, 0.35);
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.matte-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-raised);
+}
+
+.matte-inset {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-inset);
+}
