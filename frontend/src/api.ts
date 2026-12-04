@@ -1,0 +1,104 @@
+import type { Tag, Task, TaskStats, TokenOut, User } from "./types";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const TOKEN_KEY = "difrat_access_token";
+
+export function getStoredToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setStoredToken(token: string | null): void {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getStoredToken();
+  const headers = new Headers(options.headers);
+
+  if (!headers.has("Content-Type") && options.body && !(options.body instanceof URLSearchParams)) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    const detail =
+      typeof errorData?.detail === "string"
+        ? errorData.detail
+        : `Ошибка запроса (${response.status})`;
+    throw new Error(detail);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export const api = {
+  // Авторизация и профиль
+  register: (email: string, password: string) =>
+    request<User>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
+  login: (email: string, password: string) =>
+    request<TokenOut>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
+  getMe: () => request<User>("/auth/me"),
+
+  // Задачи и статистика
+  getTasks: (params?: { done?: boolean; search?: string; tag?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.done !== undefined) query.set("done", String(params.done));
+    if (params?.search) query.set("search", params.search);
+    if (params?.tag) query.set("tag", params.tag);
+    const qs = query.toString();
+    return request<Task[]>(`/tasks${qs ? `?${qs}` : ""}`);
+  },
+
+  getStats: () => request<TaskStats>("/tasks/stats"),
+
+  createTask: (title: string, tagIds: number[] = []) =>
+    request<Task>("/tasks", {
+      method: "POST",
+      body: JSON.stringify({ title, done: false, tag_ids: tagIds }),
+    }),
+
+  toggleTask: (taskId: number) =>
+    request<Task>(`/tasks/${taskId}/toggle`, { method: "PATCH" }),
+
+  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[] }) =>
+    request<Task>(`/tasks/${taskId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteTask: (taskId: number) =>
+    request<void>(`/tasks/${taskId}`, { method: "DELETE" }),
+
+  // Теги
+  getTags: () => request<Tag[]>("/tags"),
+
+  createTag: (name: string) =>
+    request<Tag>("/tags", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  deleteTag: (tagId: number) =>
+    request<void>(`/tags/${tagId}`, { method: "DELETE" }),
+};

@@ -1,0 +1,142 @@
+import { useState, type FormEvent } from "react";
+import type { Tag } from "../types";
+import { getTagStyle } from "../utils/tagColors";
+
+interface TaskFormProps {
+  tags: Tag[];
+  dark: boolean;
+  onCreateTask: (title: string, tagIds: number[]) => Promise<void>;
+  onCreateTag: (name: string) => Promise<Tag>;
+  onDeleteTag: (tagId: number) => Promise<void>;
+}
+
+export function TaskForm({
+  tags,
+  dark,
+  onCreateTask,
+  onCreateTag,
+  onDeleteTag,
+}: TaskFormProps) {
+  const [title, setTitle] = useState("");
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
+  const [newTagName, setNewTagName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  function toggleTag(id: number) {
+    setSelectedTagIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  async function handleAddTask(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setSubmitting(true);
+    try {
+      await onCreateTask(trimmed, selectedTagIds);
+      setTitle("");
+      setSelectedTagIds([]);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleAddTag() {
+    const trimmed = newTagName.trim();
+    if (!trimmed) return;
+    const created = await onCreateTag(trimmed);
+    setNewTagName("");
+    setSelectedTagIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
+  }
+
+  async function handleRemoveTag(tagId: number) {
+    await onDeleteTag(tagId);
+    setSelectedTagIds((prev) => prev.filter((id) => id !== tagId));
+  }
+
+  return (
+    <div className="matte-card rounded-2xl p-6 space-y-4">
+      <form onSubmit={handleAddTask} className="flex gap-3">
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Новая задача..."
+          className="matte-inset flex-1 px-4 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)]"
+        />
+        <button
+          type="submit"
+          disabled={submitting || !title.trim()}
+          className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--itten-terracotta)] hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+        >
+          + Добавить
+        </button>
+      </form>
+
+      {/* Выбор, создание и удаление тегов в единой палитре */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-[var(--text-muted)] mr-1">Теги:</span>
+        {tags.map((tag) => {
+          const active = selectedTagIds.includes(tag.id);
+          const style = getTagStyle(tag.id, dark);
+          return (
+            <div
+              key={tag.id}
+              style={{
+                backgroundColor: style.bg,
+                color: style.text,
+                borderColor: style.border,
+              }}
+              className={`inline-flex items-center rounded-lg text-xs font-medium border transition ${
+                active ? "ring-2 ring-offset-1 ring-[var(--itten-sage)] opacity-100" : "opacity-80 hover:opacity-100"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => toggleTag(tag.id)}
+                className="px-2.5 py-1 cursor-pointer"
+              >
+                {active ? "✓ " : ""}#{tag.name}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRemoveTag(tag.id)}
+                title={`Удалить тег #${tag.name}`}
+                aria-label={`Удалить тег ${tag.name}`}
+                className="pr-2 pl-0.5 py-1 opacity-60 hover:opacity-100 cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+
+        <div className="inline-flex items-center gap-1.5 ml-auto">
+          <input
+            type="text"
+            value={newTagName}
+            onChange={(e) => setNewTagName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void handleAddTag();
+              }
+            }}
+            placeholder="+ новый тег"
+            className="matte-inset w-28 px-2.5 py-1 rounded-lg text-xs outline-none"
+          />
+          {newTagName.trim() && (
+            <button
+              type="button"
+              onClick={() => void handleAddTag()}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium text-white bg-[var(--itten-plum)] cursor-pointer"
+            >
+              ОК
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
