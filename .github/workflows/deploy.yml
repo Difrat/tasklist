@@ -53,11 +53,11 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.LEGENDARY_JORAH }}
-          username: ${{ secrets.DIFRAT }}
-          key: ${{ secrets.PRIVATE_KEY }}
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER_NAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd ${{ secrets.PATH_TO_PROJECT }}
+            cd ${{ secrets.PROJECT_DIR }}
             git checkout main
             git pull origin main
             docker compose up -d --build
