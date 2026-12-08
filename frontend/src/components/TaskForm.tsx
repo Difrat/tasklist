@@ -21,6 +21,7 @@ export function TaskForm({
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   const [newTagName, setNewTagName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [addingTag, setAddingTag] = useState(false);
 
   function toggleTag(id: number) {
     setSelectedTagIds((prev) =>
@@ -44,10 +45,15 @@ export function TaskForm({
 
   async function handleAddTag() {
     const trimmed = newTagName.trim();
-    if (!trimmed) return;
-    const created = await onCreateTag(trimmed);
-    setNewTagName("");
-    setSelectedTagIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
+    if (!trimmed || addingTag) return;
+    setAddingTag(true);
+    try {
+      const created = await onCreateTag(trimmed);
+      setNewTagName("");
+      setSelectedTagIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
+    } finally {
+      setAddingTag(false);
+      }
   }
 
   async function handleRemoveTag(tagId: number) {
@@ -59,6 +65,7 @@ export function TaskForm({
     <div className="matte-card rounded-2xl p-6 space-y-4">
       <form onSubmit={handleAddTask} className="flex gap-3">
         <input
+          maxLength={500}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -111,10 +118,12 @@ export function TaskForm({
             </div>
           );
         })}
-
+        
         <div className="inline-flex items-center gap-1.5 ml-auto">
           <input
             type="text"
+            maxLength={50}
+            disabled={addingTag}
             value={newTagName}
             onChange={(e) => setNewTagName(e.target.value)}
             onKeyDown={(e) => {
@@ -124,13 +133,14 @@ export function TaskForm({
               }
             }}
             placeholder="+ новый тег"
-            className="matte-inset w-28 px-2.5 py-1 rounded-lg text-xs outline-none"
+            className="matte-inset w-28 px-2.5 py-1 rounded-lg text-xs outline-none disabled:opacity-50"
           />
           {newTagName.trim() && (
             <button
               type="button"
+              disabled={addingTag}
               onClick={() => void handleAddTag()}
-              className="px-2.5 py-1 rounded-lg text-xs font-medium text-white bg-[var(--itten-plum)] cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-xs font-medium text-white bg-[var(--itten-plum)] cursor-pointer disabled:opacity-50"
             >
               ОК
             </button>

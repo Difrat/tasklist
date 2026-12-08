@@ -99,7 +99,8 @@ export function AuthForm({ onSuccess, dark, onToggleTheme }: AuthFormProps) {
             <input
               type="password"
               required
-              minLength={4}
+              minLength={8}
+              maxLength={72}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"

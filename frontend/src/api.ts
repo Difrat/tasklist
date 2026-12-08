@@ -31,6 +31,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, { ...options, headers });
 
   if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error("Слишком много запросов. Подождите немного и попробуйте снова.");
+    }
+    if (response.status === 401 && path !== "/auth/login") {
+      setStoredToken(null);
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
     const errorData = await response.json().catch(() => null);
     const detail =
       typeof errorData?.detail === "string"
