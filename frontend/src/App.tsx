@@ -28,19 +28,33 @@ export default function App() {
 
   const loadDashboardData = useCallback(async () => {
     const doneParam = status === "all" ? undefined : status === "completed";
-    const [freshTasks, freshStats, freshTags] = await Promise.all([
-      api.getTasks({
-        done: doneParam,
-        search: search.trim() || undefined,
-        tag: selectedTag || undefined,
-      }),
-      api.getStats(),
-      api.getTags(),
-    ]);
-    setTasks(freshTasks);
-    setStats(freshStats);
-    setTags(freshTags);
+    try {
+      const [freshTasks, freshStats, freshTags] = await Promise.all([
+        api.getTasks({
+          done: doneParam,
+          search: search.trim() || undefined,
+          tag: selectedTag || undefined,
+        }),
+        api.getStats(),
+        api.getTags(),
+      ]);
+      setTasks(freshTasks);
+      setStats(freshStats);
+      setTags(freshTags);
+    } catch (err) {
+      console.error("Ошибка загрузки данных:", err);
+    }
   }, [status, search, selectedTag]);
+  
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setStoredToken(null);
+      setUser(null);
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
 
   useEffect(() => {
     if (!getStoredToken()) {
