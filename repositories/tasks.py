@@ -20,7 +20,13 @@ class TaskRepository:
     if done is not None:
         query = query.filter(models.Task.done == done)
     if search:
-       query = query.filter(models.Task.title.ilike(f"%{search.strip()}%"))
+       clean_search = (
+                search.strip()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+       query = query.filter(models.Task.title.ilike(f"%{clean_search}%", escape="\\"))
     if tag:
        query = query.filter(models.Task.tags.any(models.Tag.name == tag.strip()))
 

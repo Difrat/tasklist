@@ -5,7 +5,7 @@ import models
 from database import get_db
 from dependencies import get_current_user
 from repositories.users import UserRepository
-from schemas import UserCreate, UserOut, TokenOut
+from schemas import UserCreate, UserOut, TokenOut, UserLogin
 from services.auth import AuthService
  
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -31,7 +31,7 @@ def register(
  
 @router.post("/login", response_model=TokenOut)
 def login(
-  payload: UserCreate,
+  payload: UserLogin,
   service: AuthService = Depends(get_auth_service),
 ):
   return service.authenticate(payload.email, payload.password)
