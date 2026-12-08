@@ -15,15 +15,35 @@ class TagOut(BaseModel):
 
 
 class TaskCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=500)
     done: bool = False
     tag_ids: list[int] = []
 
+    @field_validator("title", mode="before")
+    @classmethod
+    def strip_title(cls, value: object) -> object:
+
+
+        if isinstance(value, str):
+            return value.strip()
+
+        return value
+
 
 class TaskUpdate(BaseModel):
-    title: str | None = None
+    title: str | None = Field(default= None, min_length=1, max_length=500)
     done: bool | None = None
     tag_ids: list[int] | None = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def strip_title(cls, value: object) -> object:
+    
+    
+        if isinstance(value, str):
+            return value.strip()
+    
+        return value
 
 
 class Task(BaseModel):
@@ -38,14 +58,20 @@ class Task(BaseModel):
 
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8)
 
     @field_validator("password")
     @classmethod
     def password_fits_bcrypt(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Password cannot be blank")
         if len(value.encode()) > 72:
             raise ValueError("Password is longer than 72 bytes")
         return value
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
 
 
 class UserOut(BaseModel):

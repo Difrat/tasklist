@@ -1,26 +1,41 @@
 from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
  
 from repositories.users import UserRepository
 from schemas import UserCreate
 from security import hash_password, verify_password, create_access_token
- 
- 
+
+
+DUMMY_PASSWORD_HASH = "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i"
+
+
+
+
 class AuthService:
   def __init__(self, repo: UserRepository):
       self.repo = repo
  
   def register(self, payload: UserCreate):
-      if self.repo.get_by_email(payload.email) is not None:
+      normalized_email = payload.email.strip().lower()
+      if self.repo.get_by_email(normalized_email) is not None:
           raise HTTPException(status_code=409, detail="Email already registered")
-      return self.repo.create(
-          email=payload.email,
+      try:
+         return self.repo.create(
+          email=normalized_email,
           password_hash=hash_password(payload.password),
       )
+      except IntegrityError:
+        raise HTTPException(status_code=409, detail="Email already registered")
  
   def authenticate(self, email: str, password: str):
-    user = self.repo.get_by_email(email)
-    if user is None or not verify_password(password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+    normalized_email = email.strip().lower()
+    user = self.repo.get_by_email(normalized_email)
+
+    if user is None:
+       verify_password(password, DUMMY_PASSWORD_HASH)
+       raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not verify_password(password, user.password_hash):
+       raise HTTPException(status_code=401, detail="Invalid credentials")
     return {
         "access_token": create_access_token(user.id),
         "token_type": "bearer",
