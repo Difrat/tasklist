@@ -44,8 +44,8 @@
 1. **Клонируйте репозиторий:**
    ```bash
    mkdir opt/tasklist
-   git clone https://github.com/Difrat/tasklist.git
    cd opt/tasklist
+   git clone https://github.com/Difrat/tasklist.git
    ```
 
 2. **Создайте файл `.env` на основе `.env.example`:**
