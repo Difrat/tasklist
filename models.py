@@ -1,4 +1,5 @@
-from sqlalchemy import Boolean, Integer, String, ForeignKey, Column, UniqueConstraint, Table
+from datetime import datetime
+from sqlalchemy import Boolean, Integer, String, ForeignKey, Column, UniqueConstraint, Table, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
  
@@ -42,4 +43,11 @@ class Tag(Base):
     owner_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     tasks: Mapped[list["Task"]] = relationship("Task", secondary=task_tags, back_populates="tags")
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    jti: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 

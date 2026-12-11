@@ -1,9 +1,11 @@
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
+from datetime import datetime, timezone
  
 from repositories.users import UserRepository
+from repositories.tokens import TokenRepository
 from schemas import UserCreate
-from security import hash_password, verify_password, create_access_token
+from security import hash_password, verify_password, create_access_token, decode_access_token
 
 
 DUMMY_PASSWORD_HASH = "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i"
@@ -12,8 +14,9 @@ DUMMY_PASSWORD_HASH = "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.i
 
 
 class AuthService:
-  def __init__(self, repo: UserRepository):
+  def __init__(self, repo: UserRepository, token_repo: TokenRepository):
       self.repo = repo
+      self.token_repo = token_repo
  
   def register(self, payload: UserCreate):
       normalized_email = payload.email.strip().lower()
@@ -40,4 +43,14 @@ class AuthService:
         "access_token": create_access_token(user.id),
         "token_type": "bearer",
     }
+
+  def logout(self, token: str) -> None:
+     payload = decode_access_token(token)
+     expires_at = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
+     self.token_repo.add(payload["jti"], expires_at)
+     self.token_repo.cleanup_expired()
+     
+
+
+
  

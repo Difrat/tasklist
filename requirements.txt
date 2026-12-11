@@ -6,6 +6,7 @@ alembic
 pydantic-settings
 bcrypt
 pydantic[email]
-python-jose[cryptography]
+# python-jose[cryptography]
+PyJWT
 pytest==9.1.1
 httpx2
