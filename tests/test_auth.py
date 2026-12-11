@@ -40,3 +40,34 @@ def test_get_me(client):
 def test_get_me_unauthorized(client):
     response = client.get("/auth/me")
     assert response.status_code == 401
+
+
+def test_logout_revokes_token(client):
+   alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+   response = client.get("/auth/me", headers=alice)
+   assert response.status_code == 200
+
+   response = client.post("/auth/logout", headers=alice)
+   assert response.status_code == 204
+
+   response = client.get("/auth/me", headers=alice)
+   assert response.status_code == 401
+
+def test_logout_twice_fails(client):
+   alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+   
+   response = client.get("/auth/me", headers=alice)
+   assert response.status_code == 200
+   
+   response = client.post("/auth/logout", headers=alice)
+   assert response.status_code == 204
+
+   response = client.post("/auth/logout", headers=alice)
+   assert response.status_code == 401
+
+def test_logout_without_token(client):
+   response = client.post("/auth/logout")
+   assert response.status_code == 401
+   
+

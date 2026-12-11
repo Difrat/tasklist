@@ -68,6 +68,11 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
 
+  logout: () =>
+    request<void>("/auth/logout", {
+      method: "POST",
+    }),
+
   getMe: () => request<User>("/auth/me"),
 
   // Задачи и статистика

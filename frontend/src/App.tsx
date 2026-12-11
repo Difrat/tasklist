@@ -74,11 +74,6 @@ export default function App() {
     }
   }, [user, loadDashboardData]);
 
-  function handleLogout() {
-    setStoredToken(null);
-    setUser(null);
-  }
-
   async function handleCreateTask(title: string, tagIds: number[]) {
     await api.createTask(title, tagIds);
     await loadDashboardData();
@@ -112,6 +107,17 @@ export default function App() {
       setSelectedTag(null);
     }
     await loadDashboardData();
+  }
+
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } catch {
+      // Игнорируем ошибку (например, если токен уже истёк) — всё равно очищаем сессию локально
+    } finally {
+      setStoredToken(null);
+      setUser(null);
+    }
   }
 
 
