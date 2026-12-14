@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Tag, Task } from "../types";
+import type { Tag, Task, TaskPriority } from "../types";
 import { getTagStyle } from "../utils/tagColors";
 
 interface TaskItemProps {
@@ -9,6 +9,7 @@ interface TaskItemProps {
   onToggle: (taskId: number) => Promise<void>;
   onUpdateTags: (taskId: number, tagIds: number[]) => Promise<void>;
   onDelete: (taskId: number) => Promise<void>;
+  onUpdatePriority: (taskId: number, priority: TaskPriority) => Promise<void>
 }
 
 export function TaskItem({
@@ -18,6 +19,7 @@ export function TaskItem({
   onToggle,
   onUpdateTags,
   onDelete,
+  onUpdatePriority,
 }: TaskItemProps) {
   const [editingTags, setEditingTags] = useState(false);
 
@@ -57,6 +59,16 @@ export function TaskItem({
 
             {/* Прикреплённые теги (со снятием в 1 клик) + кнопка редактирования тегов */}
             <div className="flex flex-wrap items-center gap-1.5">
+              <select
+                value={task.priority}
+                onChange={(e) => void onUpdatePriority(task.id, e.target.value as TaskPriority)}
+                aria-label="Приоритет задачи"
+                className="matte-inset px-2.5 py-1.5 rounded-xl text-xs font-medium outline-none cursor-pointer"
+              >
+                <option value="low">Низкий</option>
+                <option value="medium">Средний</option>
+                <option value="high">Высокий</option>
+                </select>
               {task.tags.map((tag) => {
                 const style = getTagStyle(tag.id, dark);
                 return (

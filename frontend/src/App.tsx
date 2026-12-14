@@ -7,7 +7,7 @@ import { TaskFilters, type StatusFilter } from "./components/TaskFilters";
 import { TaskForm } from "./components/TaskForm";
 import { TaskItem } from "./components/TaskItem";
 import { ThemeToggle } from "./components/ThemeToggle";
-import type { Tag, Task, TaskStats, User } from "./types";
+import type { Tag, Task, TaskStats, User, TaskPriority, SortBy } from "./types";
 
 export default function App() {
   const [dark, setDark] = useState(false);
@@ -22,6 +22,10 @@ export default function App() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
 
+  const [selectedPriority, setSelectedPriority] = useState<TaskPriority | null>(null);
+  const [sortBy, setSortBy] = useState<SortBy>("id");
+
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
@@ -34,6 +38,8 @@ export default function App() {
           done: doneParam,
           search: search.trim() || undefined,
           tag: selectedTag || undefined,
+          priority: selectedPriority || undefined,
+          sort_by: sortBy, 
         }),
         api.getStats(),
         api.getTags(),
@@ -44,7 +50,7 @@ export default function App() {
     } catch (err) {
       console.error("Ошибка загрузки данных:", err);
     }
-  }, [status, search, selectedTag]);
+  }, [status, search, selectedTag, selectedPriority, sortBy]);
   
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -74,10 +80,10 @@ export default function App() {
     }
   }, [user, loadDashboardData]);
 
-  async function handleCreateTask(title: string, tagIds: number[]) {
-    await api.createTask(title, tagIds);
-    await loadDashboardData();
-  }
+  async function handleCreateTask(title: string, tagIds: number[], priority: TaskPriority) {
+  await api.createTask(title, tagIds, priority);
+  await loadDashboardData();
+}
 
   async function handleCreateTag(name: string) {
     const tag = await api.createTag(name);
@@ -94,6 +100,11 @@ export default function App() {
     await api.updateTask(taskId, { tag_ids: tagIds });
     await loadDashboardData();
   }
+
+  async function handleUpdateTaskPriority(taskId: number, priority: TaskPriority) {
+  await api.updateTask(taskId, { priority });
+  await loadDashboardData();
+}
 
   async function handleDeleteTask(taskId: number) {
     await api.deleteTask(taskId);
@@ -174,6 +185,10 @@ export default function App() {
           dark={dark}
           selectedTag={selectedTag}
           onTagChange={setSelectedTag}
+          selectedPriority={selectedPriority}
+          onPriorityChange={setSelectedPriority}
+          sortBy={sortBy}
+          onSortByChange={setSortBy}
 />
 
         {/* Список задач */}
@@ -192,6 +207,7 @@ export default function App() {
                 onUpdateTags={handleUpdateTaskTags}
                 onDelete={handleDeleteTask}
                 dark={dark}
+                onUpdatePriority={handleUpdateTaskPriority}
               />
             ))
           )}

@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
-import type { Tag } from "../types";
+import type { Tag, TaskPriority } from "../types";
 import { getTagStyle } from "../utils/tagColors";
 
 interface TaskFormProps {
   tags: Tag[];
   dark: boolean;
-  onCreateTask: (title: string, tagIds: number[]) => Promise<void>;
+  onCreateTask: (title: string, tagIds: number[], priority: TaskPriority) => Promise<void>;
   onCreateTag: (name: string) => Promise<Tag>;
   onDeleteTag: (tagId: number) => Promise<void>;
 }
@@ -22,6 +22,7 @@ export function TaskForm({
   const [newTagName, setNewTagName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [addingTag, setAddingTag] = useState(false);
+  const [priority, setPriority] = useState<TaskPriority>("medium");
 
   function toggleTag(id: number) {
     setSelectedTagIds((prev) =>
@@ -35,9 +36,10 @@ export function TaskForm({
     if (!trimmed) return;
     setSubmitting(true);
     try {
-      await onCreateTask(trimmed, selectedTagIds);
+      await onCreateTask(trimmed, selectedTagIds, priority);
       setTitle("");
       setSelectedTagIds([]);
+      setPriority("medium")
     } finally {
       setSubmitting(false);
     }
@@ -64,6 +66,16 @@ export function TaskForm({
   return (
     <div className="matte-card rounded-2xl p-6 space-y-4">
       <form onSubmit={handleAddTask} className="flex gap-3">
+      <select
+        value={priority}
+        onChange={(e) => setPriority(e.target.value as TaskPriority)}
+        aria-label="Приоритет задачи"
+        className="matte-inset px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)] cursor-pointer"
+      >
+        <option value="low">Низкий</option>
+        <option value="medium">Средний</option>
+        <option value="high">Высокий</option>
+      </select>
         <input
           maxLength={500}
           type="text"

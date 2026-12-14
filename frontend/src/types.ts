@@ -1,3 +1,8 @@
+export type TaskPriority = "low" | "medium" | "high";
+export type SortBy = "id" | "priority";
+
+
+
 export interface User {
   id: number;
   email: string;
@@ -17,7 +22,7 @@ export interface Task {
   id: number;
   title: string;
   done: boolean;
-  priority: number | null;
+  priority: TaskPriority;
   tags: Tag[];
 }
 

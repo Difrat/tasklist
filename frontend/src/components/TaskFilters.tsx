@@ -1,4 +1,4 @@
-import type { Tag } from "../types";
+import type { Tag, TaskPriority, SortBy } from "../types";
 import { getTagStyle } from "../utils/tagColors";
 
 export type StatusFilter = "all" | "active" | "completed";
@@ -12,6 +12,10 @@ interface TaskFiltersProps {
   dark: boolean;
   selectedTag: string | null;
   onTagChange: (tagName: string | null) => void;
+  selectedPriority: TaskPriority | null;
+  onPriorityChange: (priority: TaskPriority | null) => void;
+  sortBy: SortBy;
+  onSortByChange: (sortBy: SortBy) => void;
 }
 
 export function TaskFilters({
@@ -23,7 +27,11 @@ export function TaskFilters({
   dark,
   selectedTag,
   onTagChange,
-}: TaskFiltersProps) {
+  selectedPriority,
+  onPriorityChange,
+  sortBy,
+  onSortByChange,
+}: TaskFiltersProps)  {
   return (
     <div className="matte-card rounded-2xl p-5 space-y-4">
       <div className="flex flex-col sm:flex-row gap-3">
@@ -97,6 +105,46 @@ export function TaskFilters({
           })}
         </div>
       )}
+      {/* Фильтр по приоритету и сортировка */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-[var(--text-muted)] mr-1">Приоритет:</span>
+          {(
+            [
+              { id: null, label: "Все" },
+              { id: "high", label: "Высокий" },
+              { id: "medium", label: "Средний" },
+              { id: "low", label: "Низкий" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={String(item.id)}
+              type="button"
+              onClick={() => onPriorityChange(item.id)}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                selectedPriority === item.id
+                  ? "bg-[var(--itten-plum)] text-white"
+                  : "matte-inset text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-[var(--text-muted)]">Сортировка:</span>
+          <select
+            value={sortBy}
+            onChange={(e) => onSortByChange(e.target.value as SortBy)}
+            aria-label="Сортировка задач"
+            className="matte-inset px-3 py-1 rounded-lg text-xs font-medium outline-none cursor-pointer"
+          >
+            <option value="id">По дате</option>
+            <option value="priority">По приоритету</option>
+          </select>
+        </div>
+      </div>
     </div>
   );
 }
