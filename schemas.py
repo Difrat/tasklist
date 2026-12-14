@@ -1,7 +1,9 @@
 from pydantic import BaseModel, EmailStr, field_validator, Field, ConfigDict
+from typing import Literal
 
 
 
+TaskPriority = Literal["low", "medium", "high"]
 
 class TagCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
@@ -18,6 +20,8 @@ class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=500)
     done: bool = False
     tag_ids: list[int] = []
+    priority: TaskPriority = "medium"
+
 
     @field_validator("title", mode="before")
     @classmethod
@@ -34,6 +38,7 @@ class TaskUpdate(BaseModel):
     title: str | None = Field(default= None, min_length=1, max_length=500)
     done: bool | None = None
     tag_ids: list[int] | None = None
+    priority: TaskPriority | None = None
 
     @field_validator("title", mode="before")
     @classmethod
@@ -50,7 +55,7 @@ class Task(BaseModel):
     id: int
     title: str
     done: bool = False
-    priority: int | None = None
+    priority: TaskPriority
     tags: list[TagOut] = []
 
     model_config = ConfigDict(from_attributes=True)

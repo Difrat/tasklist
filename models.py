@@ -19,7 +19,7 @@ class Task(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String, nullable=False)
     done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    priority: Mapped[int | None] = mapped_column(Integer, default=None)
+    priority: Mapped[str] = mapped_column(String(10), default="medium", server_default="medium", )
     owner_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id"), nullable=False
     )

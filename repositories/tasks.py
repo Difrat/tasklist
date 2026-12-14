@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import case
  
 import models
  
@@ -14,7 +15,10 @@ class TaskRepository:
             limit: int, 
             offset: int = 0,
             tag: str | None = None,
+            priority: str | None = None,
+            sort_by: str = "id"
     ) -> list[models.Task]:
+
     query = self.db.query(models.Task).filter(models.Task.owner_id == user_id)
 
     if done is not None:
@@ -30,6 +34,14 @@ class TaskRepository:
     if tag:
        query = query.filter(models.Task.tags.any(models.Tag.name == tag.strip()))
 
+    if priority is not None:
+       query = query.filter(models.Task.priority == priority)
+
+    if sort_by == "priority":
+       priority_order = case({"high": 1, "medium": 2, "low": 3}, value=models.Task.priority, else_=4)
+
+       return query.order_by(priority_order, models.Task.id).offset(offset).limit(limit).all()
+
     return query.order_by(models.Task.id).offset(offset).limit(limit).all()
  
   def get_by_id(self, task_id: int, user_id: int) -> models.Task | None:
@@ -43,8 +55,9 @@ class TaskRepository:
              owner_id: int, 
              title: str, 
              done: bool,
-             tags: list[models.Tag] | None = None,) -> models.Task:
-    task = models.Task(owner_id=owner_id, title=title, done=done, tags=tags or [])
+             tags: list[models.Tag] | None = None,
+             priority: str = "medium") -> models.Task:
+    task = models.Task(owner_id=owner_id, title=title, done=done, tags=tags or [], priority=priority)
     self.db.add(task)
     self.db.commit()
     self.db.refresh(task)

@@ -28,7 +28,9 @@ class TaskService:
             search: str | None,
             limit: int, 
             offset: int = 0,
-            tag: str | None = None, 
+            tag: str | None = None,
+            priority: str | None = None,
+            sort_by: str = "id" 
             ) -> list[models.Task]:
       
       return self.repo.get_all(
@@ -38,6 +40,8 @@ class TaskService:
             limit=limit,
             offset=offset,
             tag=tag,
+            priority=priority,
+            sort_by=sort_by
         )
 
  
@@ -48,13 +52,14 @@ class TaskService:
       return task
 
  
-  def create(self, payload: TaskCreate, user_id: int):
+  def create(self, payload: TaskCreate, user_id: int,):
         tags = self._resolve_tags(user_id, payload.tag_ids)
         return self.repo.create(
             owner_id=user_id,
             title=payload.title,
             done=payload.done,
             tags=tags,
+            priority=payload.priority,
         )
 
  
@@ -66,6 +71,8 @@ class TaskService:
             task.done = payload.done
         if payload.tag_ids is not None:
             task.tags = self._resolve_tags(user_id, payload.tag_ids)
+        if payload.priority is not None:
+            task.priority = payload.priority
         return self.repo.save(task)
  
   def delete(self, task_id: int, user_id: int) -> None:

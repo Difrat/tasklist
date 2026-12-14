@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
+from typing import Literal
  
 import models
 from database import get_db
 from dependencies import get_current_user
 from repositories.tasks import TaskRepository
 from repositories.tags import TagRepository
-from schemas import Task, TaskCreate, TaskUpdate, TaskStatsOut
+from schemas import Task, TaskCreate, TaskUpdate, TaskStatsOut, TaskPriority
 from services.tasks import TaskService
  
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -34,6 +35,9 @@ def get_tasks(
     offset: int = Query(default=0, ge=0),
     service: TaskService = Depends(get_task_service),
     current_user: models.User = Depends(get_current_user),
+    priority: TaskPriority | None = None,
+    sort_by: Literal["id", "priority"] = "id",
+    
 ):
     return service.get_all(
         user_id=current_user.id,
@@ -42,6 +46,8 @@ def get_tasks(
         limit=limit,
         offset=offset,
         tag=tag,
+        priority=priority,
+        sort_by=sort_by,
     )
  
 @router.get("/stats", response_model=TaskStatsOut)
