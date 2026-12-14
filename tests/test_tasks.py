@@ -140,5 +140,55 @@ def test_get_stats(client):
    result = client.get("/tasks/stats", headers=alice)
    assert result.status_code == 200
    assert result.json() == {"total": 5, "completed": 4, "active": 1}
+
+def test_task_priority_default_and_update(client):
    
+    alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+    response = client.post("/tasks", json={"title": "Купить молоко", "done": True}, headers=alice)
+    assert response.status_code == 201
+    assert response.json()["priority"] == "medium"
+
+    response = client.post("/tasks", json={"title": "Купить молоко", "done": True, "priority": "high"}, headers=alice)
+    assert response.status_code == 201
+    assert response.json()["priority"] == "high"
+    
+    task_id = response.json()["id"]
+
+    response = client.patch(f"/tasks/{task_id}", json={"priority": "low"}, headers=alice)
+    assert response.status_code == 200 
+    assert response.json()["priority"] == "low"
+
+    response = client.post("/tasks", json={"title": "Купить молоко", "done": True, "priority": "urgent"}, headers=alice)
+    assert response.status_code == 422
+
+
+def test_filter_tasks_by_priority(client):
+   
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+   client.post("/tasks", json={"title": "Купить молоко", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "Купить молоко", "done": True, "priority": "high"}, headers=alice)
+
+   response = client.get("/tasks?priority=high", headers=alice)
+   assert response.status_code == 200
+
+   response = client.get("/tasks?priority=low", headers=alice)
+   assert response.status_code == 200
+   assert response.json() == []
+
+   client.post("/tasks", json={"title": "Купить молоко", "done": True, "priority": "low"}, headers=alice)
+   response = client.get("/tasks?priority=high", headers=alice)
+   assert len(response.json()) == 1
+
+def test_sort_tasks_by_priority(client):
+    alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+    client.post("/tasks", json={"title": "Купить молоко", "done": True}, headers=alice)
+    client.post("/tasks", json={"title": "Купить молоко", "done": True, "priority": "high"}, headers=alice)
+    client.post("/tasks", json={"title": "Купить молоко", "done": True, "priority": "low"}, headers=alice)
+
+    response = client.get("/tasks", params = {"sort_by": "priority"}, headers=alice)
+    assert response.status_code == 200
+    assert [task["priority"] for task in response.json()] == ["high", "medium", "low"]
 
