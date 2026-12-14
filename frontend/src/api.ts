@@ -1,4 +1,4 @@
-import type { Tag, Task, TaskStats, TokenOut, User } from "./types";
+import type { Tag, Task, TaskStats, TokenOut, User, TaskPriority, SortBy, } from "./types";
 
 const API_URL =
   import.meta.env.VITE_API_URL ??
@@ -76,8 +76,10 @@ export const api = {
   getMe: () => request<User>("/auth/me"),
 
   // Задачи и статистика
-  getTasks: (params?: { done?: boolean; search?: string; tag?: string }) => {
+  getTasks:(params?: { done?: boolean; search?: string; tag?: string; priority?: TaskPriority; sort_by?: SortBy }) => {
     const query = new URLSearchParams();
+    if (params?.priority) query.set("priority", params.priority);
+    if (params?.sort_by) query.set("sort_by", params.sort_by);
     if (params?.done !== undefined) query.set("done", String(params.done));
     if (params?.search) query.set("search", params.search);
     if (params?.tag) query.set("tag", params.tag);
@@ -87,16 +89,16 @@ export const api = {
 
   getStats: () => request<TaskStats>("/tasks/stats"),
 
-  createTask: (title: string, tagIds: number[] = []) =>
+  createTask: (title: string, tagIds: number[] = [], priority: TaskPriority = "medium") =>
     request<Task>("/tasks", {
       method: "POST",
-      body: JSON.stringify({ title, done: false, tag_ids: tagIds }),
+      body: JSON.stringify({ title, done: false, tag_ids: tagIds, priority: priority }),
     }),
 
   toggleTask: (taskId: number) =>
     request<Task>(`/tasks/${taskId}/toggle`, { method: "PATCH" }),
 
-  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[] }) =>
+  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[], priority?: TaskPriority }) =>
     request<Task>(`/tasks/${taskId}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
