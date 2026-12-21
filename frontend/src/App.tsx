@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, getStoredToken, setStoredToken } from "./api";
 import { AuthForm } from "./components/AuthForm";
 import { DifratLogo } from "./components/DifratLogo";
+import { ProfileModal } from "./components/ProfileModal";
 import { StatsWidget } from "./components/StatsWidget";
 import { TaskFilters, type StatusFilter } from "./components/TaskFilters";
 import { TaskForm } from "./components/TaskForm";
@@ -13,6 +14,7 @@ export default function App() {
   const [dark, setDark] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [stats, setStats] = useState<TaskStats>({ total: 0, completed: 0, active: 0 });
@@ -24,7 +26,6 @@ export default function App() {
 
   const [selectedPriority, setSelectedPriority] = useState<TaskPriority | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>("id");
-
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -39,7 +40,7 @@ export default function App() {
           search: search.trim() || undefined,
           tag: selectedTag || undefined,
           priority: selectedPriority || undefined,
-          sort_by: sortBy, 
+          sort_by: sortBy,
         }),
         api.getStats(),
         api.getTags(),
@@ -51,16 +52,16 @@ export default function App() {
       console.error("Ошибка загрузки данных:", err);
     }
   }, [status, search, selectedTag, selectedPriority, sortBy]);
-  
+
   useEffect(() => {
     const handleUnauthorized = () => {
       setStoredToken(null);
       setUser(null);
+      setIsProfileOpen(false);
     };
     window.addEventListener("auth:unauthorized", handleUnauthorized);
     return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
   }, []);
-
 
   useEffect(() => {
     if (!getStoredToken()) {
@@ -81,9 +82,9 @@ export default function App() {
   }, [user, loadDashboardData]);
 
   async function handleCreateTask(title: string, tagIds: number[], priority: TaskPriority) {
-  await api.createTask(title, tagIds, priority);
-  await loadDashboardData();
-}
+    await api.createTask(title, tagIds, priority);
+    await loadDashboardData();
+  }
 
   async function handleCreateTag(name: string) {
     const tag = await api.createTag(name);
@@ -102,9 +103,9 @@ export default function App() {
   }
 
   async function handleUpdateTaskPriority(taskId: number, priority: TaskPriority) {
-  await api.updateTask(taskId, { priority });
-  await loadDashboardData();
-}
+    await api.updateTask(taskId, { priority });
+    await loadDashboardData();
+  }
 
   async function handleDeleteTask(taskId: number) {
     await api.deleteTask(taskId);
@@ -128,9 +129,15 @@ export default function App() {
     } finally {
       setStoredToken(null);
       setUser(null);
+      setIsProfileOpen(false);
     }
   }
 
+  function handleAccountDeleted() {
+    setStoredToken(null);
+    setUser(null);
+    setIsProfileOpen(false);
+  }
 
   if (checkingAuth) {
     return (
@@ -158,7 +165,23 @@ export default function App() {
           <DifratLogo size={42} />
           <div className="flex items-center gap-3">
             <ThemeToggle dark={dark} onToggle={() => setDark((prev) => !prev)} />
-            <span className="text-sm text-[var(--text-muted)] hidden sm:inline">{user.email}</span>
+
+            <button
+              type="button"
+              onClick={() => setIsProfileOpen(true)}
+              title="Личный кабинет и безопасность"
+              className="matte-inset px-3.5 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2 hover:text-[var(--itten-indigo)] transition cursor-pointer"
+            >
+              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
+              <span className="hidden sm:inline max-w-[180px] truncate">{user.email}</span>
+            </button>
+
             <button
               onClick={handleLogout}
               className="matte-inset px-3.5 py-1.5 rounded-xl text-sm font-medium hover:text-[var(--itten-terracotta)] cursor-pointer"
@@ -172,8 +195,13 @@ export default function App() {
         <StatsWidget stats={stats} />
 
         {/* Форма создания задачи и тегов */}
-        <TaskForm tags={tags} dark={dark} onCreateTask={handleCreateTask} onCreateTag={handleCreateTag} onDeleteTag={handleDeleteTag}
-/>
+        <TaskForm
+          tags={tags}
+          dark={dark}
+          onCreateTask={handleCreateTask}
+          onCreateTag={handleCreateTag}
+          onDeleteTag={handleDeleteTag}
+        />
 
         {/* Фильтры и поиск */}
         <TaskFilters
@@ -189,7 +217,7 @@ export default function App() {
           onPriorityChange={setSelectedPriority}
           sortBy={sortBy}
           onSortByChange={setSortBy}
-/>
+        />
 
         {/* Список задач */}
         <section className="space-y-3">
@@ -213,7 +241,14 @@ export default function App() {
           )}
         </section>
       </div>
+
+      {/* Модальное окно личного кабинета */}
+      <ProfileModal
+        isOpen={isProfileOpen}
+        userEmail={user.email}
+        onClose={() => setIsProfileOpen(false)}
+        onAccountDeleted={handleAccountDeleted}
+      />
     </div>
   );
 }
-
