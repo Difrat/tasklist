@@ -1,0 +1,3606 @@
+﻿==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\.dockerignore ====================
+.env
+__pycache__/
+*.pyc
+.venv/
+.git
+.gitignore
+tests/
+README.md
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\.env.example ====================
+DATABASE_URL=postgresql+psycopg://user:password@host:port/dbname
+
+SECRET_KEY=replace-with-random-32-bytes-token
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+ENVIRONMENT=prod
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\alembic.ini ====================
+# A generic, single database configuration.
+
+[alembic]
+# path to migration scripts.
+# this is typically a path given in POSIX (e.g. forward slashes)
+# format, relative to the token %(here)s which refers to the location of this
+# ini file
+script_location = alembic
+
+# template used to generate migration file names; The default value is %%(rev)s_%%(slug)s
+# Uncomment the line below if you want the files to be prepended with date and time
+# see https://alembic.sqlalchemy.org/en/latest/tutorial.html#editing-the-ini-file
+# for all available tokens
+# file_template = %%(year)d_%%(month).2d_%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s
+# Or organize into date-based subdirectories (requires recursive_version_locations = true)
+# file_template = %%(year)d/%%(month).2d/%%(day).2d_%%(hour).2d%%(minute).2d_%%(second).2d_%%(rev)s_%%(slug)s
+
+# sys.path path, will be prepended to sys.path if present.
+# defaults to the current working directory.  for multiple paths, the path separator
+# is defined by "path_separator" below.
+prepend_sys_path = .
+
+
+# timezone to use when rendering the date within the migration file
+# as well as the filename.
+# If specified, requires the tzdata library which can be installed by adding
+# `alembic[tz]` to the pip requirements.
+# string value is passed to ZoneInfo()
+# leave blank for localtime
+# timezone =
+
+# max length of characters to apply to the "slug" field
+# truncate_slug_length = 40
+
+# set to 'true' to run the environment during
+# the 'revision' command, regardless of autogenerate
+# revision_environment = false
+
+# set to 'true' to allow .pyc and .pyo files without
+# a source .py file to be detected as revisions in the
+# versions/ directory
+# sourceless = false
+
+# version location specification; This defaults
+# to <script_location>/versions.  When using multiple version
+# directories, initial revisions must be specified with --version-path.
+# The path separator used here should be the separator specified by "path_separator"
+# below.
+# version_locations = %(here)s/bar:%(here)s/bat:%(here)s/alembic/versions
+
+# path_separator; This indicates what character is used to split lists of file
+# paths, including version_locations and prepend_sys_path within configparser
+# files such as alembic.ini.
+# The default rendered in new alembic.ini files is "os", which uses os.pathsep
+# to provide os-dependent path splitting.
+#
+# Note that in order to support legacy alembic.ini files, this default does NOT
+# take place if path_separator is not present in alembic.ini.  If this
+# option is omitted entirely, fallback logic is as follows:
+#
+# 1. Parsing of the version_locations option falls back to using the legacy
+#    "version_path_separator" key, which if absent then falls back to the legacy
+#    behavior of splitting on spaces and/or commas.
+# 2. Parsing of the prepend_sys_path option falls back to the legacy
+#    behavior of splitting on spaces, commas, or colons.
+#
+# Valid values for path_separator are:
+#
+# path_separator = :
+# path_separator = ;
+# path_separator = space
+# path_separator = newline
+#
+# Use os.pathsep. Default configuration used for new projects.
+path_separator = os
+
+# set to 'true' to search source files recursively
+# in each "version_locations" directory
+# new in Alembic version 1.10
+# recursive_version_locations = false
+
+# the output encoding used when revision files
+# are written from script.py.mako
+# output_encoding = utf-8
+
+# database URL.  This is consumed by the user-maintained env.py script only.
+# other means of configuring database URLs may be customized within the env.py
+# file.
+sqlalchemy.url = 
+
+[post_write_hooks]
+# post_write_hooks defines scripts or Python functions that are run
+# on newly generated revision scripts.  See the documentation for further
+# detail and examples
+
+# format using "black" - use the console_scripts runner, against the "black" entrypoint
+# hooks = black
+# black.type = console_scripts
+# black.entrypoint = black
+# black.options = -l 79 REVISION_SCRIPT_FILENAME
+
+# lint with attempts to fix using "ruff" - use the module runner, against the "ruff" module
+# hooks = ruff
+# ruff.type = module
+# ruff.module = ruff
+# ruff.options = check --fix REVISION_SCRIPT_FILENAME
+
+# Alternatively, use the exec runner to execute a binary found on your PATH
+# hooks = ruff
+# ruff.type = exec
+# ruff.executable = ruff
+# ruff.options = check --fix REVISION_SCRIPT_FILENAME
+
+# Logging configuration.  This is also consumed by the user-maintained
+# env.py script only.
+[loggers]
+keys = root,sqlalchemy,alembic
+
+[handlers]
+keys = console
+
+[formatters]
+keys = generic
+
+[logger_root]
+level = WARNING
+handlers = console
+qualname =
+
+[logger_sqlalchemy]
+level = WARNING
+handlers =
+qualname = sqlalchemy.engine
+
+[logger_alembic]
+level = INFO
+handlers =
+qualname = alembic
+
+[handler_console]
+class = StreamHandler
+args = (sys.stderr,)
+level = NOTSET
+formatter = generic
+
+[formatter_generic]
+format = %(levelname)-5.5s [%(name)s] %(message)s
+datefmt = %H:%M:%S
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\config.py ====================
+import os
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+ 
+ 
+class Settings(BaseSettings):
+  database_url: str
+  test_database_url: str
+  secret_key: str = Field(min_length=32)
+  access_token_expire_minutes: int = 60
+  cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+    ]
+  environment: str =  "prod"
+
+ 
+  model_config = SettingsConfigDict(env_file=".env")
+ 
+ 
+settings = Settings()
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\conftest.py ====================
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\database.py ====================
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+from config import settings
+ 
+engine = create_engine(settings.database_url)
+ 
+ 
+class Base(DeclarativeBase):
+  pass
+ 
+ 
+SessionLocal = sessionmaker(bind=engine)
+
+
+def get_db():
+  session = SessionLocal()
+  try:
+      yield session
+  finally:
+      session.close()
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\dependencies.py ====================
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+
+import models
+from database import get_db
+from repositories.users import UserRepository
+from repositories.tokens import TokenRepository
+from security import decode_access_token
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> models.User:
+    payload = decode_access_token(token)
+    
+    repo_token = TokenRepository(db)
+    if repo_token.is_revoked(payload["jti"]):
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    repo = UserRepository(db)
+    user = repo.get_by_id(int(payload["sub"]))
+    
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    
+    
+    return user
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\docker-compose.yml ====================
+services:
+    app:
+        build: .
+        restart: unless-stopped
+        env_file: .env
+        ports:
+            - "127.0.0.1:8000:8000"
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    postgres:
+        image: postgres:16
+        restart: unless-stopped
+        env_file: .env
+        ports:
+            - "127.0.0.1:5432:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+            interval: 2s
+            timeout: 2s
+            retries: 10
+
+    frontend:
+        build: ./frontend
+        restart: unless-stopped
+        ports:
+        - "127.0.0.1:5173:5173"
+        depends_on:
+        - app
+
+volumes:
+    postgres_data:
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\Dockerfile ====================
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"]
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\main.py ====================
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from config import settings 
+from routes import tasks, auth, tags
+
+is_prod = settings.environment.lower() == "prod"
+
+app = FastAPI(
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+app.include_router(tasks.router)
+app.include_router(auth.router)
+app.include_router(tags.router)
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\models.py ====================
+from datetime import datetime
+from sqlalchemy import Boolean, Integer, String, ForeignKey, Column, UniqueConstraint, Table, DateTime
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+ 
+from database import Base
+ 
+task_tags = Table(
+    "task_tags",
+    Base.metadata,
+    Column("task_id", Integer, ForeignKey("tasks.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", Integer,ForeignKey("tags.id", ondelete="CASCADE"), primary_key= True)
+)
+
+ 
+class Task(Base):
+    __tablename__ = "tasks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    priority: Mapped[str] = mapped_column(String(10), default="medium", server_default="medium", )
+    owner_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    tags: Mapped[list["Tag"]] = relationship("Tag", secondary=task_tags, back_populates="tasks")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String, nullable=False)
+
+    tasks: Mapped[list["Task"]] = relationship(cascade="all, delete-orphan")
+    tags: Mapped[list["Tag"]] = relationship(cascade="all, delete-orphan")
+
+class Tag(Base):
+    __tablename__ = "tags"
+    __table_args__ = (UniqueConstraint("owner_id", "name", name="uq_tag_owner_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(50), nullable=False)
+    owner_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    tasks: Mapped[list["Task"]] = relationship("Task", secondary=task_tags, back_populates="tags")
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    jti: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\README.md ====================
+# DIFRAT TaskList
+
+РџРѕР»РЅРѕС„СѓРЅРєС†РёРѕРЅР°Р»СЊРЅС‹Р№ РІРµР±-СЃРµСЂРІРёСЃ РґР»СЏ СѓРїСЂР°РІР»РµРЅРёСЏ Р»РёС‡РЅС‹РјРё Р·Р°РґР°С‡Р°РјРё Рё С‚РµРіР°РјРё СЃРѕ СЃС‚Р°С‚РёСЃС‚РёРєРѕР№ РїСЂРѕРіСЂРµСЃСЃР°, С„РёР»СЊС‚СЂРѕРј РїРѕРёСЃРєР° Рё РїСЂРѕРґР°РєС€РµРЅ-РёРЅС„СЂР°СЃС‚СЂСѓРєС‚СѓСЂРѕР№, Р·Р°С‰РёС‰С‘РЅРЅРѕР№ РїРѕ СЃС‚Р°РЅРґР°СЂС‚Сѓ **OWASP ASVS Level 2**.
+
+рџЊђ **Р–РёРІРѕР№ СЃС‚РµРЅРґ:** [https://tasklist.tbhw.ru](https://tasklist.tbhw.ru)
+
+---
+
+## рџ›  РўРµС…РЅРѕР»РѕРіРёС‡РµСЃРєРёР№ СЃС‚РµРє
+
+### Backend
+* **Python 3.11 / FastAPI** вЂ” Р°СЃРёРЅС…СЂРѕРЅРЅС‹Р№ REST API СЃРѕ СЃР»РѕРёСЃС‚РѕР№ Р°СЂС…РёС‚РµРєС‚СѓСЂРѕР№ (`routes -> services -> repositories`)
+* **PostgreSQL 16 + SQLAlchemy + Alembic** вЂ” СЂРµР»СЏС†РёРѕРЅРЅР°СЏ Р‘Р”, РїР°СЂР°РјРµС‚СЂРёР·РѕРІР°РЅРЅС‹Р№ ORM Рё РІРµСЂСЃРёРѕРЅРёСЂРѕРІР°РЅРёРµ РјРёРіСЂР°С†РёР№
+* **Pydantic v2 / pydantic-settings** вЂ” СЃС‚СЂРѕРіР°СЏ РІР°Р»РёРґР°С†РёСЏ РІС…РѕРґСЏС‰РёС… РґР°РЅРЅС‹С… Рё РєРѕРЅС„РёРіСѓСЂР°С†РёР№
+* **JWT + bcrypt** вЂ” stateless-Р°СѓС‚РµРЅС‚РёС„РёРєР°С†РёСЏ Рё Р±РµР·РѕРїР°СЃРЅРѕРµ С…СЌС€РёСЂРѕРІР°РЅРёРµ РїР°СЂРѕР»РµР№
+* **Pytest** вЂ” РёРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ Рё РјРѕРґСѓР»СЊРЅС‹Рµ Р°РІС‚РѕС‚РµСЃС‚С‹ СЃ РёР·РѕР»РёСЂРѕРІР°РЅРЅРѕР№ С‚РµСЃС‚РѕРІРѕР№ Р‘Р”
+
+### Frontend
+* **React + TypeScript + Vite** вЂ” РѕРґРЅРѕСЃС‚СЂР°РЅРёС‡РЅРѕРµ РїСЂРёР»РѕР¶РµРЅРёРµ (SPA) СЃ С‚РёРїРѕР±РµР·РѕРїР°СЃРЅРѕСЃС‚СЊСЋ
+* **Tailwind CSS** вЂ” Р°РґР°РїС‚РёРІРЅС‹Р№ РёРЅС‚РµСЂС„РµР№СЃ СЃРѕ СЃРІРµС‚Р»РѕР№ Рё С‚С‘РјРЅРѕР№ С‚РµРјР°РјРё Рё РІРёРґР¶РµС‚РѕРј РїСЂРѕРіСЂРµСЃСЃР°
+
+### РРЅС„СЂР°СЃС‚СЂСѓРєС‚СѓСЂР° Рё Р±РµР·РѕРїР°СЃРЅРѕСЃС‚СЊ (OWASP ASVS Level 2)
+* **Docker & Docker Compose** вЂ” РєРѕРЅС‚РµР№РЅРµСЂРёР·Р°С†РёСЏ РІСЃРµС… СЃРµСЂРІРёСЃРѕРІ СЃ РёР·РѕР»СЏС†РёРµР№ РїРѕСЂС‚РѕРІ РЅР° `127.0.0.1`
+* **Nginx + Let's Encrypt (Certbot)** вЂ” РѕР±СЂР°С‚РЅС‹Р№ РїСЂРѕРєСЃРё, HTTP/2, HSTS, OCSP Stapling, Rate Limiting Рё СЃС‚СЂРѕРіРёР№ `Content-Security-Policy` (CSP)
+* **GitHub Actions CI/CD** вЂ” Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРёР№ РїСЂРѕРіРѕРЅ `pytest` РЅР° Pull Request Рё РґРµРїР»РѕР№ РЅР° VPS РїРѕ SSH-РєР»СЋС‡Сѓ РїСЂРё СЃР»РёСЏРЅРёРё РІ `main`
+* **Hardened Linux VPS** вЂ” UFW, Fail2ban, SSH-РґРѕСЃС‚СѓРї СЃС‚СЂРѕРіРѕ РїРѕ РєСЂРёРїС‚РѕРіСЂР°С„РёС‡РµСЃРєРёРј РєР»СЋС‡Р°Рј Рё РµР¶РµРґРЅРµРІРЅС‹Рµ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРёРµ Р±СЌРєР°РїС‹ PostgreSQL (`pg_dump` + `cron`)
+
+---
+
+## вњЁ РљР»СЋС‡РµРІС‹Рµ РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё Рё РјРµСЂС‹ Р·Р°С‰РёС‚С‹
+
+* **РЈРїСЂР°РІР»РµРЅРёРµ Р·Р°РґР°С‡Р°РјРё Рё С‚РµРіР°РјРё:** СЃРѕР·РґР°РЅРёРµ, РїРµСЂРµРєР»СЋС‡РµРЅРёРµ СЃС‚Р°С‚СѓСЃР° РІС‹РїРѕР»РЅРµРЅРёСЏ, СѓРґР°Р»РµРЅРёРµ, РїСЂРёРІСЏР·РєР° РїСЂРѕРёР·РІРѕР»СЊРЅРѕРіРѕ РєРѕР»РёС‡РµСЃС‚РІР° С‚РµРіРѕРІ Рё Р¶РёРІР°СЏ СЃС‚Р°С‚РёСЃС‚РёРєР° РїСЂРѕРіСЂРµСЃСЃР°.
+* **Р“РёР±РєР°СЏ С„РёР»СЊС‚СЂР°С†РёСЏ:** РїРѕРёСЃРє РїРѕ РЅР°Р·РІР°РЅРёСЋ (СЃ СЌРєСЂР°РЅРёСЂРѕРІР°РЅРёРµРј СЃРїРµС†СЃРёРјРІРѕР»РѕРІ `LIKE`), С„РёР»СЊС‚СЂ РїРѕ СЃС‚Р°С‚СѓСЃСѓ (*Р’СЃРµ / РђРєС‚РёРІРЅС‹Рµ / Р’С‹РїРѕР»РЅРµРЅРЅС‹Рµ*) Рё РїРѕ С‚РµРіР°Рј.
+* **Р—Р°С‰РёС‚Р° РґР°РЅРЅС‹С… Рё Р°СѓС‚РµРЅС‚РёС„РёРєР°С†РёРё:**
+  * РџРѕР»РЅР°СЏ РёР·РѕР»СЏС†РёСЏ РґР°РЅРЅС‹С… РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№ РЅР° СѓСЂРѕРІРЅРµ СЂРµРїРѕР·РёС‚РѕСЂРёРµРІ (Р·Р°С‰РёС‚Р° РѕС‚ IDOR).
+  * РќРѕСЂРјР°Р»РёР·Р°С†РёСЏ `email` Рё Р·Р°С‰РёС‚Р° РѕС‚ Timing Attack РїСЂРё РІС…РѕРґРµ.
+  * РћС‚РєР»СЋС‡РµРЅРёРµ РёРЅС‚РµСЂР°РєС‚РёРІРЅРѕР№ РґРѕРєСѓРјРµРЅС‚Р°С†РёРё (`/docs`, `/redoc`, `/openapi.json`) РІ РїСЂРѕРґР°РєС€РµРЅ-РѕРєСЂСѓР¶РµРЅРёРё.
+  * РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРёР№ СЃР±СЂРѕСЃ СЃРµСЃСЃРёРё РЅР° РєР»РёРµРЅС‚Рµ РїСЂРё РёСЃС‚РµС‡РµРЅРёРё JWT (`401 Unauthorized`) Рё РѕР±СЂР°Р±РѕС‚РєР° РѕРіСЂР°РЅРёС‡РµРЅРёР№ С‡Р°СЃС‚РѕС‚С‹ Р·Р°РїСЂРѕСЃРѕРІ (`429 Too Many Requests`).
+
+---
+
+## рџљЂ Р‘С‹СЃС‚СЂС‹Р№ Р»РѕРєР°Р»СЊРЅС‹Р№ Р·Р°РїСѓСЃРє
+
+1. **РљР»РѕРЅРёСЂСѓР№С‚Рµ СЂРµРїРѕР·РёС‚РѕСЂРёР№:**
+   ```bash
+   mkdir opt/tasklist
+   cd opt/tasklist
+   git clone https://github.com/Difrat/tasklist.git
+   ```
+
+2. **РЎРѕР·РґР°Р№С‚Рµ С„Р°Р№Р» `.env` РЅР° РѕСЃРЅРѕРІРµ `.env.example`:**
+   ```bash
+   cp .env.example .env
+   ```
+   Р—Р°РїРѕР»РЅРёС‚Рµ РІ `.env` РїР°СЂР°РјРµС‚СЂС‹ РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє Р‘Р” Рё РєСЂРёРїС‚РѕСЃС‚РѕР№РєРёР№ `SECRET_KEY` (РјРёРЅРёРјСѓРј 32 СЃРёРјРІРѕР»Р°):
+   ```env
+   POSTGRES_USER=tasklist
+   POSTGRES_PASSWORD=local_dev_password_123
+   POSTGRES_DB=tasklist
+
+   DATABASE_URL=postgresql+psycopg://tasklist:local_dev_password_123@postgres:5432/tasklist
+   TEST_DATABASE_URL=postgresql+psycopg://tasklist:local_dev_password_123@postgres:5432/tasklist_test
+
+   SECRET_KEY=your_super_secret_key_at_least_32_characters_long
+   ACCESS_TOKEN_EXPIRE_MINUTES=60
+   ENVIRONMENT=dev
+   ```
+
+3. **Р—Р°РїСѓСЃС‚РёС‚Рµ РїСЂРѕРµРєС‚ РІ Docker Compose:**
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. **РћС‚РєСЂРѕР№С‚Рµ РїСЂРёР»РѕР¶РµРЅРёРµ РІ Р±СЂР°СѓР·РµСЂРµ:**
+   * **Р¤СЂРѕРЅС‚РµРЅРґ:** `http://localhost:5173`
+   * **Swagger UI (РґРѕСЃС‚СѓРїРµРЅ РїСЂРё `ENVIRONMENT=dev`):** `http://localhost:8000/docs`
+
+---
+
+## рџ§Є Р—Р°РїСѓСЃРє Р°РІС‚РѕС‚РµСЃС‚РѕРІ
+
+```bash
+docker compose exec postgres psql -U tasklist -d tasklist -c "CREATE DATABASE tasklist_test;"
+python -m pytest -v
+```
+
+---
+
+## рџ“„ Р›РёС†РµРЅР·РёСЏ
+
+РџСЂРѕРµРєС‚ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅСЏРµС‚СЃСЏ РІ РѕР±СЂР°Р·РѕРІР°С‚РµР»СЊРЅС‹С… Рё РїРѕСЂС‚С„РѕР»РёРѕ-С†РµР»СЏС….
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\requirements.txt ====================
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic-settings
+bcrypt
+pydantic[email]
+# python-jose[cryptography]
+PyJWT
+pytest==9.1.1
+httpx2
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\schemas.py ====================
+from pydantic import BaseModel, EmailStr, field_validator, Field, ConfigDict
+from typing import Literal
+
+
+
+TaskPriority = Literal["low", "medium", "high"]
+
+class TagCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+
+
+class TagOut(BaseModel):
+    id: int
+    name: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=500)
+    done: bool = False
+    tag_ids: list[int] = []
+    priority: TaskPriority = "medium"
+
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def strip_title(cls, value: object) -> object:
+
+
+        if isinstance(value, str):
+            return value.strip()
+
+        return value
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default= None, min_length=1, max_length=500)
+    done: bool | None = None
+    tag_ids: list[int] | None = None
+    priority: TaskPriority | None = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def strip_title(cls, value: object) -> object:
+    
+    
+        if isinstance(value, str):
+            return value.strip()
+    
+        return value
+
+
+class Task(BaseModel):
+    id: int
+    title: str
+    done: bool = False
+    priority: TaskPriority
+    tags: list[TagOut] = []
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Password cannot be blank")
+        if len(value.encode()) > 72:
+            raise ValueError("Password is longer than 72 bytes")
+        return value
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class UserOut(BaseModel):
+    id: int
+    email: EmailStr
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class TaskStatsOut(BaseModel):
+    total: int
+    completed: int
+    active: int
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=8, max_length=128)
+    new_password: str = Field(min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Password cannot be blank")
+        if len(value.encode()) > 72:
+            raise ValueError("Password is longer than 72 bytes")
+        return value
+
+class AccountDelete(BaseModel):
+    password: str = Field(min_length=8, max_length=128)
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\SECURITY.md ====================
+# Security Policy
+
+## Supported Versions
+
+РћР±РЅРѕРІР»РµРЅРёСЏ Р±РµР·РѕРїР°СЃРЅРѕСЃС‚Рё РІС‹РїСѓСЃРєР°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РґР»СЏ Р°РєС‚СѓР°Р»СЊРЅРѕР№ СЃС‚Р°Р±РёР»СЊРЅРѕР№ РІРµСЂСЃРёРё РїСЂРѕРµРєС‚Р°:
+
+| Version | Supported          |
+| ------- | ------------------ |
+| 1.0.x   | :white_check_mark: |
+| < 1.0   | :x:                |
+
+## Security Architecture
+
+РРЅС„СЂР°СЃС‚СЂСѓРєС‚СѓСЂР° Рё РїСЂРёР»РѕР¶РµРЅРёРµ **DIFRAT TaskList** СЃРїСЂРѕРµРєС‚РёСЂРѕРІР°РЅС‹ СЃ РѕРїРѕСЂРѕР№ РЅР° СЃС‚Р°РЅРґР°СЂС‚ **OWASP ASVS Level 2**:
+- РР·РѕР»СЏС†РёСЏ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРёС… РґР°РЅРЅС‹С… РЅР° СѓСЂРѕРІРЅРµ СЂРµРїРѕР·РёС‚РѕСЂРёРµРІ (Р·Р°С‰РёС‚Р° РѕС‚ IDOR) Рё СЃС‚СЂРѕРіР°СЏ РІР°Р»РёРґР°С†РёСЏ РІС…РѕРґРЅС‹С… РґР°РЅРЅС‹С… (`Pydantic v2`).
+- РҐСЌС€РёСЂРѕРІР°РЅРёРµ РїР°СЂРѕР»РµР№ СЃ РїРѕРјРѕС‰СЊСЋ `bcrypt`, РєРѕСЂРѕС‚РєРѕР¶РёРІСѓС‰РёРµ JWT-С‚РѕРєРµРЅС‹ Рё Р·Р°С‰РёС‚Р° РѕС‚ Timing Attack РїСЂРё Р°СѓС‚РµРЅС‚РёС„РёРєР°С†РёРё.
+- РћР±СЏР·Р°С‚РµР»СЊРЅС‹Р№ HTTPS (TLS 1.2/1.3, HSTS, OCSP Stapling), Rate Limiting Рё СЃС‚СЂРѕРіРёР№ Р·Р°РіРѕР»РѕРІРѕРє `Content-Security-Policy` (CSP) РЅР° СѓСЂРѕРІРЅРµ Nginx.
+
+## Reporting a Vulnerability
+
+Р•СЃР»Рё РІС‹ РѕР±РЅР°СЂСѓР¶РёР»Рё СѓСЏР·РІРёРјРѕСЃС‚СЊ РІ РєРѕРґРµ РёР»Рё РєРѕРЅС„РёРіСѓСЂР°С†РёРё РїСЂРѕРµРєС‚Р°, РїРѕР¶Р°Р»СѓР№СЃС‚Р°, **РЅРµ СЃРѕР·РґР°РІР°Р№С‚Рµ РїСѓР±Р»РёС‡РЅС‹Р№ Issue**.
+
+РЎРѕРѕР±С‰РёС‚Рµ Рѕ РїСЂРѕР±Р»РµРјРµ РєРѕРЅС„РёРґРµРЅС†РёР°Р»СЊРЅРѕ:
+- **Security в†’ Advisories в†’ Report a vulnerability** РІ СЌС‚РѕРј СЂРµРїРѕР·РёС‚РѕСЂРёРё
+- **РЎСЂРѕРє РїРµСЂРІРёС‡РЅРѕРіРѕ РѕС‚РІРµС‚Р°:** РІ С‚РµС‡РµРЅРёРµ 72 С‡Р°СЃРѕРІ
+
+Р’ СЃРѕРѕР±С‰РµРЅРёРё Р¶РµР»Р°С‚РµР»СЊРЅРѕ СѓРєР°Р·Р°С‚СЊ С€Р°РіРё РґР»СЏ РІРѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёСЏ РїСЂРѕР±Р»РµРјС‹ Рё РїРѕС‚РµРЅС†РёР°Р»СЊРЅРѕРµ РІР»РёСЏРЅРёРµ СѓСЏР·РІРёРјРѕСЃС‚Рё. РџРѕСЃР»Рµ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёСЏ Рё РІС‹РїСѓСЃРєР° РёСЃРїСЂР°РІР»РµРЅРёСЏ РёРЅС„РѕСЂРјР°С†РёСЏ Р±СѓРґРµС‚ РѕРїСѓР±Р»РёРєРѕРІР°РЅР° РІ Release Notes.
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\security.py ====================
+import bcrypt
+import uuid
+import jwt
+
+
+from jwt.exceptions import PyJWTError
+from datetime import datetime, timedelta, timezone
+
+from fastapi import HTTPException
+from config import settings
+ 
+def hash_password(password: str) -> str:
+  return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+ 
+ 
+def verify_password(password: str, hashed: str) -> bool:
+  return bcrypt.checkpw(password.encode(), hashed.encode())
+ 
+ 
+def create_access_token(user_id: int) -> str:
+  now = datetime.now(timezone.utc)
+  
+  payload = {"sub": str(user_id), 
+             "exp": now + timedelta(minutes=settings.access_token_expire_minutes), 
+             "jti": str(uuid.uuid4()), 
+             "iat": now, 
+             "type": "access"}
+  
+  return jwt.encode(payload, settings.secret_key, algorithm="HS256")
+ 
+ 
+def decode_access_token(token: str) -> dict:
+  try:
+      payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+      return payload
+  except (PyJWTError, KeyError, ValueError):
+      raise HTTPException(status_code=401, detail="Invalid token")
+ 
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\.github\workflows\deploy.yml ====================
+name: Test and Deploy to Beget VPS
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tasklist
+          POSTGRES_PASSWORD: tasklist_test_password
+          POSTGRES_DB: tasklist_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest
+        env:
+          DATABASE_URL: postgresql+psycopg://tasklist:tasklist_test_password@localhost:5432/tasklist_test
+          TEST_DATABASE_URL: postgresql+psycopg://tasklist:tasklist_test_password@localhost:5432/tasklist_test
+          SECRET_KEY: test-secret-key-for-ci-at-least-32-chars
+          ENVIRONMENT: dev
+        run: |
+          python -m pytest
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER_NAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ${{ secrets.PROJECT_DIR }}
+            git checkout main
+            git pull origin main
+            docker compose up -d --build
+            docker compose exec -T app alembic upgrade head
+            docker image prune -f
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\.pytest_cache\README.md ====================
+# pytest cache directory #
+
+This directory contains data from the pytest's cache plugin,
+which provides the `--lf` and `--ff` options, as well as the `cache` fixture.
+
+**Do not** commit this to version control.
+
+See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information.
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\alembic\env.py ====================
+from logging.config import fileConfig
+
+from sqlalchemy import engine_from_config, pool
+from alembic import context
+
+
+config = context.config
+
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+import models
+from config import settings
+from database import Base
+
+config.set_main_option("sqlalchemy.url", settings.database_url)
+
+target_metadata = Base.metadata
+
+
+
+
+
+
+# this is the Alembic Config object, which provides
+# access to the values within the .ini file in use.
+
+# Interpret the config file for Python logging.
+# This line sets up loggers basically.
+
+
+# add your model's MetaData object here
+# for 'autogenerate' support
+# from myapp import mymodel
+# target_metadata = mymodel.Base.metadata
+
+
+# other values from the config, defined by the needs of env.py,
+# can be acquired:
+# my_important_option = config.get_main_option("my_important_option")
+# ... etc.
+
+
+def run_migrations_offline() -> None:
+    """Run migrations in 'offline' mode.
+
+    This configures the context with just a URL
+    and not an Engine, though an Engine is acceptable
+    here as well.  By skipping the Engine creation
+    we don't even need a DBAPI to be available.
+
+    Calls to context.execute() here emit the given string to the
+    script output.
+
+    """
+    url = config.get_main_option("sqlalchemy.url")
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online() -> None:
+    """Run migrations in 'online' mode.
+
+    In this scenario we need to create an Engine
+    and associate a connection with the context.
+
+    """
+    connectable = engine_from_config(
+        config.get_section(config.config_ini_section, {}),
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+
+    with connectable.connect() as connection:
+        context.configure(
+            connection=connection, target_metadata=target_metadata
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\.dockerignore ====================
+node_modules
+dist
+.git
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\Dockerfile ====================
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+EXPOSE 5173
+
+CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "5173"]
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\eslint.config.js ====================
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+])
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\index.html ====================
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\package.json ====================
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.4.0"
+  }
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\README.md ====================
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\tsconfig.app.json ====================
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\tsconfig.json ====================
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\tsconfig.node.json ====================
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\vite.config.ts ====================
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\api.ts ====================
+import type { Tag, Task, TaskStats, TokenOut, User, TaskPriority, SortBy, } from "./types";
+
+const API_URL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? "http://localhost:8000" : "/api");
+const TOKEN_KEY = "difrat_access_token";
+
+export function getStoredToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setStoredToken(token: string | null): void {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getStoredToken();
+  const headers = new Headers(options.headers);
+
+  if (!headers.has("Content-Type") && options.body && !(options.body instanceof URLSearchParams)) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
+
+  if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error("РЎР»РёС€РєРѕРј РјРЅРѕРіРѕ Р·Р°РїСЂРѕСЃРѕРІ. РџРѕРґРѕР¶РґРёС‚Рµ РЅРµРјРЅРѕРіРѕ Рё РїРѕРїСЂРѕР±СѓР№С‚Рµ СЃРЅРѕРІР°.");
+    }
+    if (response.status === 401 && path !== "/auth/login") {
+      setStoredToken(null);
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
+    const errorData = await response.json().catch(() => null);
+    const detail =
+      typeof errorData?.detail === "string"
+        ? errorData.detail
+        : `РћС€РёР±РєР° Р·Р°РїСЂРѕСЃР° (${response.status})`;
+    throw new Error(detail);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+export const api = {
+  // РђРІС‚РѕСЂРёР·Р°С†РёСЏ Рё РїСЂРѕС„РёР»СЊ
+  register: (email: string, password: string) =>
+    request<User>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
+  login: (email: string, password: string) =>
+    request<TokenOut>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
+  logout: () =>
+    request<void>("/auth/logout", {
+      method: "POST",
+    }),
+
+  getMe: () => request<User>("/auth/me"),
+
+  // Р—Р°РґР°С‡Рё Рё СЃС‚Р°С‚РёСЃС‚РёРєР°
+  getTasks:(params?: { done?: boolean; search?: string; tag?: string; priority?: TaskPriority; sort_by?: SortBy }) => {
+    const query = new URLSearchParams();
+    if (params?.priority) query.set("priority", params.priority);
+    if (params?.sort_by) query.set("sort_by", params.sort_by);
+    if (params?.done !== undefined) query.set("done", String(params.done));
+    if (params?.search) query.set("search", params.search);
+    if (params?.tag) query.set("tag", params.tag);
+    const qs = query.toString();
+    return request<Task[]>(`/tasks${qs ? `?${qs}` : ""}`);
+  },
+
+  getStats: () => request<TaskStats>("/tasks/stats"),
+
+  createTask: (title: string, tagIds: number[] = [], priority: TaskPriority = "medium") =>
+    request<Task>("/tasks", {
+      method: "POST",
+      body: JSON.stringify({ title, done: false, tag_ids: tagIds, priority: priority }),
+    }),
+
+  toggleTask: (taskId: number) =>
+    request<Task>(`/tasks/${taskId}/toggle`, { method: "PATCH" }),
+
+  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[], priority?: TaskPriority }) =>
+    request<Task>(`/tasks/${taskId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteTask: (taskId: number) =>
+    request<void>(`/tasks/${taskId}`, { method: "DELETE" }),
+
+  // РўРµРіРё
+  getTags: () => request<Tag[]>("/tags"),
+
+  createTag: (name: string) =>
+    request<Tag>("/tags", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  deleteTag: (tagId: number) =>
+    request<void>(`/tags/${tagId}`, { method: "DELETE" }),
+};
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\App.css ====================
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\App.tsx ====================
+import { useCallback, useEffect, useState } from "react";
+import { api, getStoredToken, setStoredToken } from "./api";
+import { AuthForm } from "./components/AuthForm";
+import { DifratLogo } from "./components/DifratLogo";
+import { StatsWidget } from "./components/StatsWidget";
+import { TaskFilters, type StatusFilter } from "./components/TaskFilters";
+import { TaskForm } from "./components/TaskForm";
+import { TaskItem } from "./components/TaskItem";
+import { ThemeToggle } from "./components/ThemeToggle";
+import type { Tag, Task, TaskStats, User, TaskPriority, SortBy } from "./types";
+
+export default function App() {
+  const [dark, setDark] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [stats, setStats] = useState<TaskStats>({ total: 0, completed: 0, active: 0 });
+  const [tags, setTags] = useState<Tag[]>([]);
+
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("all");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  const [selectedPriority, setSelectedPriority] = useState<TaskPriority | null>(null);
+  const [sortBy, setSortBy] = useState<SortBy>("id");
+
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
+  const loadDashboardData = useCallback(async () => {
+    const doneParam = status === "all" ? undefined : status === "completed";
+    try {
+      const [freshTasks, freshStats, freshTags] = await Promise.all([
+        api.getTasks({
+          done: doneParam,
+          search: search.trim() || undefined,
+          tag: selectedTag || undefined,
+          priority: selectedPriority || undefined,
+          sort_by: sortBy, 
+        }),
+        api.getStats(),
+        api.getTags(),
+      ]);
+      setTasks(freshTasks);
+      setStats(freshStats);
+      setTags(freshTags);
+    } catch (err) {
+      console.error("РћС€РёР±РєР° Р·Р°РіСЂСѓР·РєРё РґР°РЅРЅС‹С…:", err);
+    }
+  }, [status, search, selectedTag, selectedPriority, sortBy]);
+  
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setStoredToken(null);
+      setUser(null);
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
+
+  useEffect(() => {
+    if (!getStoredToken()) {
+      setCheckingAuth(false);
+      return;
+    }
+    api
+      .getMe()
+      .then((me) => setUser(me))
+      .catch(() => setStoredToken(null))
+      .finally(() => setCheckingAuth(false));
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      void loadDashboardData();
+    }
+  }, [user, loadDashboardData]);
+
+  async function handleCreateTask(title: string, tagIds: number[], priority: TaskPriority) {
+  await api.createTask(title, tagIds, priority);
+  await loadDashboardData();
+}
+
+  async function handleCreateTag(name: string) {
+    const tag = await api.createTag(name);
+    setTags((prev) => [...prev, tag]);
+    return tag;
+  }
+
+  async function handleToggleTask(taskId: number) {
+    await api.toggleTask(taskId);
+    await loadDashboardData();
+  }
+
+  async function handleUpdateTaskTags(taskId: number, tagIds: number[]) {
+    await api.updateTask(taskId, { tag_ids: tagIds });
+    await loadDashboardData();
+  }
+
+  async function handleUpdateTaskPriority(taskId: number, priority: TaskPriority) {
+  await api.updateTask(taskId, { priority });
+  await loadDashboardData();
+}
+
+  async function handleDeleteTask(taskId: number) {
+    await api.deleteTask(taskId);
+    await loadDashboardData();
+  }
+
+  async function handleDeleteTag(tagId: number) {
+    const deleted = tags.find((t) => t.id === tagId);
+    await api.deleteTag(tagId);
+    if (deleted && selectedTag === deleted.name) {
+      setSelectedTag(null);
+    }
+    await loadDashboardData();
+  }
+
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } catch {
+      // РРіРЅРѕСЂРёСЂСѓРµРј РѕС€РёР±РєСѓ (РЅР°РїСЂРёРјРµСЂ, РµСЃР»Рё С‚РѕРєРµРЅ СѓР¶Рµ РёСЃС‚С‘Рє) вЂ” РІСЃС‘ СЂР°РІРЅРѕ РѕС‡РёС‰Р°РµРј СЃРµСЃСЃРёСЋ Р»РѕРєР°Р»СЊРЅРѕ
+    } finally {
+      setStoredToken(null);
+      setUser(null);
+    }
+  }
+
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-[var(--text-muted)]">
+        Р—Р°РіСЂСѓР·РєР°...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthForm
+        onSuccess={(loggedUser) => setUser(loggedUser)}
+        dark={dark}
+        onToggleTheme={() => setDark((prev) => !prev)}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen p-6">
+      <div className="max-w-3xl mx-auto space-y-6">
+        {/* РЁР°РїРєР° */}
+        <header className="matte-card rounded-2xl p-5 flex items-center justify-between">
+          <DifratLogo size={42} />
+          <div className="flex items-center gap-3">
+            <ThemeToggle dark={dark} onToggle={() => setDark((prev) => !prev)} />
+            <span className="text-sm text-[var(--text-muted)] hidden sm:inline">{user.email}</span>
+            <button
+              onClick={handleLogout}
+              className="matte-inset px-3.5 py-1.5 rounded-xl text-sm font-medium hover:text-[var(--itten-terracotta)] cursor-pointer"
+            >
+              Р’С‹Р№С‚Рё
+            </button>
+          </div>
+        </header>
+
+        {/* РЎС‚Р°С‚РёСЃС‚РёРєР° */}
+        <StatsWidget stats={stats} />
+
+        {/* Р¤РѕСЂРјР° СЃРѕР·РґР°РЅРёСЏ Р·Р°РґР°С‡Рё Рё С‚РµРіРѕРІ */}
+        <TaskForm tags={tags} dark={dark} onCreateTask={handleCreateTask} onCreateTag={handleCreateTag} onDeleteTag={handleDeleteTag}
+/>
+
+        {/* Р¤РёР»СЊС‚СЂС‹ Рё РїРѕРёСЃРє */}
+        <TaskFilters
+          search={search}
+          onSearchChange={setSearch}
+          status={status}
+          onStatusChange={setStatus}
+          tags={tags}
+          dark={dark}
+          selectedTag={selectedTag}
+          onTagChange={setSelectedTag}
+          selectedPriority={selectedPriority}
+          onPriorityChange={setSelectedPriority}
+          sortBy={sortBy}
+          onSortByChange={setSortBy}
+/>
+
+        {/* РЎРїРёСЃРѕРє Р·Р°РґР°С‡ */}
+        <section className="space-y-3">
+          {tasks.length === 0 ? (
+            <div className="matte-card rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]">
+              Р—Р°РґР°С‡ РїРѕ С‚РµРєСѓС‰РёРј С„РёР»СЊС‚СЂР°Рј РїРѕРєР° РЅРµС‚
+            </div>
+          ) : (
+            tasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                allTags={tags}
+                onToggle={handleToggleTask}
+                onUpdateTags={handleUpdateTaskTags}
+                onDelete={handleDeleteTask}
+                dark={dark}
+                onUpdatePriority={handleUpdateTaskPriority}
+              />
+            ))
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\index.css ====================
+@import "tailwindcss";
+
+:root {
+  --bg-main: #E7ECE8;
+  --bg-card: #EEF2EF;
+  --text-main: #1F2A24;
+  --text-muted: #5C6B62;
+  --border-subtle: rgba(72, 110, 89, 0.16);
+  --shadow-raised: 6px 6px 14px rgba(31, 42, 36, 0.08), -4px -4px 10px rgba(255, 255, 255, 0.75);
+  --shadow-inset: inset 3px 3px 6px rgba(31, 42, 36, 0.09), inset -3px -3px 6px rgba(255, 255, 255, 0.8);
+
+  /* РўСЂРёР°РґР° РС‚С‚РµРЅР° */
+  --itten-sage: #486E59;
+  --itten-terracotta: #C76B43;
+  --itten-plum: #78668C;
+
+  --tag-bg: rgba(120, 102, 140, 0.14);
+  --tag-text: #59496B;
+  --tag-border: rgba(120, 102, 140, 0.32);
+}
+
+.dark {
+  --bg-main: #181F1C;
+  --bg-card: #202925;
+  --text-main: #E6ECE8;
+  --text-muted: #93A39A;
+  --border-subtle: rgba(147, 163, 154, 0.14);
+  --shadow-raised: 6px 6px 16px rgba(0, 0, 0, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.03);
+  --shadow-inset: inset 3px 3px 7px rgba(0, 0, 0, 0.4), inset -2px -2px 5px rgba(255, 255, 255, 0.03);
+
+  --itten-sage: #6EA185;
+  --itten-terracotta: #DF845C;
+  --itten-plum: #9E8BB3;
+
+  --tag-bg: rgba(158, 139, 179, 0.18);
+  --tag-text: #D2C4E3;
+  --tag-border: rgba(158, 139, 179, 0.35);
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.matte-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-raised);
+}
+
+.matte-inset {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-inset);
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\main.tsx ====================
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\types.ts ====================
+export type TaskPriority = "low" | "medium" | "high";
+export type SortBy = "id" | "priority";
+
+
+
+export interface User {
+  id: number;
+  email: string;
+}
+
+export interface TokenOut {
+  access_token: string;
+  token_type: string;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+}
+
+export interface Task {
+  id: number;
+  title: string;
+  done: boolean;
+  priority: TaskPriority;
+  tags: Tag[];
+}
+
+export interface TaskStats {
+  total: number;
+  completed: number;
+  active: number;
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\AuthForm.tsx ====================
+import { useState, type FormEvent } from "react";
+import { api, setStoredToken } from "../api";
+import type { User } from "../types";
+import { DifratLogo } from "./DifratLogo";
+import { ThemeToggle } from "./ThemeToggle";
+
+interface AuthFormProps {
+  onSuccess: (user: User) => void;
+  dark: boolean;
+  onToggleTheme: () => void;
+}
+
+export function AuthForm({ onSuccess, dark, onToggleTheme }: AuthFormProps) {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      if (mode === "register") {
+        await api.register(email, password);
+      }
+      const tokenData = await api.login(email, password);
+      setStoredToken(tokenData.access_token);
+      const user = await api.getMe();
+      onSuccess(user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "РќРµ СѓРґР°Р»РѕСЃСЊ РІС‹РїРѕР»РЅРёС‚СЊ РІС…РѕРґ");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="matte-card w-full max-w-md rounded-2xl p-8 space-y-6">
+        <div className="flex items-center justify-between">
+          <DifratLogo size={46} />
+          <ThemeToggle dark={dark} onToggle={onToggleTheme} />
+        </div>
+
+        {/* РџРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ Р’С…РѕРґ / Р РµРіРёСЃС‚СЂР°С†РёСЏ */}
+        <div className="matte-inset grid grid-cols-2 p-1 rounded-xl gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setError(null);
+            }}
+            className={`py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              mode === "login"
+                ? "bg-[var(--itten-sage)] text-white shadow-sm"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Р’С…РѕРґ
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("register");
+              setError(null);
+            }}
+            className={`py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              mode === "register"
+                ? "bg-[var(--itten-plum)] text-white shadow-sm"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Р РµРіРёСЃС‚СЂР°С†РёСЏ
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+              Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="alice@example.com"
+              className="matte-inset w-full px-4 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+              РџР°СЂРѕР»СЊ
+            </label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              maxLength={72}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="вЂўвЂўвЂўвЂўвЂўвЂўвЂўвЂў"
+              className="matte-inset w-full px-4 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)]"
+            />
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-xl text-sm text-white bg-[var(--itten-terracotta)]">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl font-semibold text-white bg-[var(--itten-terracotta)] hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+          >
+            {loading
+              ? "Р—Р°РіСЂСѓР·РєР°..."
+              : mode === "login"
+              ? "Р’РѕР№С‚Рё РІ Р°РєРєР°СѓРЅС‚"
+              : "РЎРѕР·РґР°С‚СЊ Р°РєРєР°СѓРЅС‚"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\DifratLogo.tsx ====================
+interface DifratLogoProps {
+  size?: number;
+  showText?: boolean;
+}
+
+export function DifratLogo({ size = 44, showText = true }: DifratLogoProps) {
+  return (
+    <div className="inline-flex items-center gap-3.5 select-none">
+      {/* Р¤РёРєСЃРёСЂРѕРІР°РЅРЅРѕРµ С‚С‘РјРЅРѕРµ РІРґР°РІР»РµРЅРЅРѕРµ РѕРєРѕС€РєРѕ, РЅРµ Р·Р°РІРёСЃСЏС‰РµРµ РѕС‚ С‚РµРјС‹ СЃР°Р№С‚Р° */}
+      <div
+        style={{
+          width: size,
+          height: size,
+          backgroundColor: "#181E1B",
+          boxShadow:
+            "inset 2px 2px 5px rgba(0, 0, 0, 0.65), inset -1px -1px 3px rgba(255, 255, 255, 0.06)",
+          border: "1px solid rgba(110, 161, 133, 0.22)",
+        }}
+        className="rounded-xl flex items-center justify-center shrink-0 p-1.5"
+      >
+        <svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://w3.org"
+          aria-label="DIFRAT Logo"
+        >
+          {/* Р›РµРІС‹Р№ РЅРёР¶РЅРёР№ С‚СЂРµСѓРіРѕР»СЊРЅРёРє + Р»СѓС‡ (РџС‹Р»СЊРЅС‹Р№ С€Р°Р»С„РµР№) */}
+          <g stroke="#6EA185" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="8,52 20,31 32,52" />
+            <line x1="8" y1="52" x2="32" y2="38" />
+          </g>
+
+          {/* РџСЂР°РІС‹Р№ РЅРёР¶РЅРёР№ С‚СЂРµСѓРіРѕР»СЊРЅРёРє + Р»СѓС‡ (РџСЂРёРіР»СѓС€С‘РЅРЅР°СЏ С‚РµСЂСЂР°РєРѕС‚Р°) */}
+          <g stroke="#DF845C" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="56,52 44,31 32,52" />
+            <line x1="56" y1="52" x2="32" y2="38" />
+          </g>
+
+          {/* Р’РµСЂС…РЅРёР№ С‚СЂРµСѓРіРѕР»СЊРЅРёРє + Р»СѓС‡ (РџС‹Р»СЊРЅР°СЏ СЃР»РёРІР°) */}
+          <g stroke="#9E8BB3" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="32,10 20,31 44,31" />
+            <line x1="32" y1="10" x2="32" y2="38" />
+          </g>
+
+          {/* Р¦РµРЅС‚СЂР°Р»СЊРЅР°СЏ Р±РµР»Р°СЏ С‚РѕС‡РєР° РїРµСЂРµСЃРµС‡РµРЅРёСЏ С‚СЂС‘С… Р»СѓС‡РµР№ */}
+          <circle cx="32" cy="38" r="2.2" fill="#FFFFFF" />
+        </svg>
+      </div>
+
+      {showText && (
+        <div className="flex flex-col leading-none">
+          <span className="text-lg font-bold tracking-wider">DIFRAT</span>
+          <span className="text-[11px] font-medium tracking-widest uppercase text-[var(--text-muted)]">
+            TaskList
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\StatsWidget.tsx ====================
+import type { TaskStats } from "../types";
+
+interface StatsWidgetProps {
+  stats: TaskStats;
+}
+
+export function StatsWidget({ stats }: StatsWidgetProps) {
+  const percent = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+
+  return (
+    <div className="matte-card rounded-2xl p-6 space-y-5">
+      <div className="grid grid-cols-3 gap-4">
+        <div className="matte-inset rounded-xl p-4">
+          <div className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Р’СЃРµРіРѕ Р·Р°РґР°С‡</div>
+          <div className="text-2xl font-bold mt-1 text-[var(--itten-sage)]">{stats.total}</div>
+        </div>
+
+        <div className="matte-inset rounded-xl p-4">
+          <div className="text-xs uppercase tracking-wider text-[var(--text-muted)]">РђРєС‚РёРІРЅС‹Рµ</div>
+          <div className="text-2xl font-bold mt-1 text-[var(--itten-terracotta)]">{stats.active}</div>
+        </div>
+
+        <div className="matte-inset rounded-xl p-4">
+          <div className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Р’С‹РїРѕР»РЅРµРЅРѕ</div>
+          <div className="text-2xl font-bold mt-1 text-[var(--itten-plum)]">{stats.completed}</div>
+        </div>
+      </div>
+
+      {/* РџСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ */}
+            {/* РџСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ СЃ РїРѕСЃС‚РµРїРµРЅРЅС‹Рј СЂР°СЃРєСЂС‹С‚РёРµРј С‚СЂРёР°РґС‹ РС‚С‚РµРЅР° */}
+      <div className="space-y-1.5">
+        <div className="flex justify-between text-xs text-[var(--text-muted)]">
+          <span>РџСЂРѕРіСЂРµСЃСЃ РІС‹РїРѕР»РЅРµРЅРёСЏ</span>
+          <span className="font-semibold text-[var(--text-main)]">{percent}%</span>
+        </div>
+        <div className="matte-inset h-3 rounded-full overflow-hidden p-0.5">
+          <div
+            className="h-full rounded-full overflow-hidden transition-all duration-500"
+            style={{ width: `${percent}%` }}
+          >
+            <div
+              className="h-full w-full"
+              style={{
+                minWidth: "600px",
+                background:
+                  "linear-gradient(90deg, var(--itten-sage) 0%, var(--itten-terracotta) 50%, var(--itten-plum) 100%)",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\TaskFilters.tsx ====================
+import type { Tag, TaskPriority, SortBy } from "../types";
+import { getTagStyle } from "../utils/tagColors";
+
+export type StatusFilter = "all" | "active" | "completed";
+
+interface TaskFiltersProps {
+  search: string;
+  onSearchChange: (value: string) => void;
+  status: StatusFilter;
+  onStatusChange: (value: StatusFilter) => void;
+  tags: Tag[];
+  dark: boolean;
+  selectedTag: string | null;
+  onTagChange: (tagName: string | null) => void;
+  selectedPriority: TaskPriority | null;
+  onPriorityChange: (priority: TaskPriority | null) => void;
+  sortBy: SortBy;
+  onSortByChange: (sortBy: SortBy) => void;
+}
+
+export function TaskFilters({
+  search,
+  onSearchChange,
+  status,
+  onStatusChange,
+  tags,
+  dark,
+  selectedTag,
+  onTagChange,
+  selectedPriority,
+  onPriorityChange,
+  sortBy,
+  onSortByChange,
+}: TaskFiltersProps)  {
+  return (
+    <div className="matte-card rounded-2xl p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="рџ”Ќ РџРѕРёСЃРє РїРѕ РЅР°Р·РІР°РЅРёСЋ Р·Р°РґР°С‡Рё..."
+          className="matte-inset flex-1 px-4 py-2 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)]"
+        />
+
+        <div className="matte-inset p-1 rounded-xl inline-flex gap-1 self-start">
+          {(
+            [
+              { id: "all", label: "Р’СЃРµ" },
+              { id: "active", label: "РђРєС‚РёРІРЅС‹Рµ" },
+              { id: "completed", label: "Р’С‹РїРѕР»РЅРµРЅРЅС‹Рµ" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onStatusChange(tab.id)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                status === tab.id
+                  ? "bg-[var(--itten-terracotta)] text-white shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Р¤РёР»СЊС‚СЂ РїРѕ С‚РµРіР°Рј РІ РµРґРёРЅС‹С… С†РІРµС‚Р°С… */}
+      {tags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-[var(--text-muted)] mr-1">Р¤РёР»СЊС‚СЂ РїРѕ С‚РµРіСѓ:</span>
+          <button
+            type="button"
+            onClick={() => onTagChange(null)}
+            className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+              selectedTag === null
+                ? "bg-[var(--itten-sage)] text-white"
+                : "matte-inset text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            Р’СЃРµ С‚РµРіРё
+          </button>
+          {tags.map((tag) => {
+            const active = selectedTag === tag.name;
+            const style = getTagStyle(tag.id, dark);
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => onTagChange(active ? null : tag.name)}
+                style={{
+                  backgroundColor: style.bg,
+                  color: style.text,
+                  borderColor: style.border,
+                }}
+                className={`px-3 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                  active ? "ring-2 ring-offset-1 ring-[var(--itten-sage)] opacity-100" : "opacity-80 hover:opacity-100"
+                }`}
+              >
+                {active ? "вњ“ " : ""}#{tag.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {/* Р¤РёР»СЊС‚СЂ РїРѕ РїСЂРёРѕСЂРёС‚РµС‚Сѓ Рё СЃРѕСЂС‚РёСЂРѕРІРєР° */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-[var(--text-muted)] mr-1">РџСЂРёРѕСЂРёС‚РµС‚:</span>
+          {(
+            [
+              { id: null, label: "Р’СЃРµ" },
+              { id: "high", label: "Р’С‹СЃРѕРєРёР№" },
+              { id: "medium", label: "РЎСЂРµРґРЅРёР№" },
+              { id: "low", label: "РќРёР·РєРёР№" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={String(item.id)}
+              type="button"
+              onClick={() => onPriorityChange(item.id)}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                selectedPriority === item.id
+                  ? "bg-[var(--itten-plum)] text-white"
+                  : "matte-inset text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-[var(--text-muted)]">РЎРѕСЂС‚РёСЂРѕРІРєР°:</span>
+          <select
+            value={sortBy}
+            onChange={(e) => onSortByChange(e.target.value as SortBy)}
+            aria-label="РЎРѕСЂС‚РёСЂРѕРІРєР° Р·Р°РґР°С‡"
+            className="matte-inset px-3 py-1 rounded-lg text-xs font-medium outline-none cursor-pointer"
+          >
+            <option value="id">РџРѕ РґР°С‚Рµ</option>
+            <option value="priority">РџРѕ РїСЂРёРѕСЂРёС‚РµС‚Сѓ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\TaskForm.tsx ====================
+import { useState, type FormEvent } from "react";
+import type { Tag, TaskPriority } from "../types";
+import { getTagStyle } from "../utils/tagColors";
+
+interface TaskFormProps {
+  tags: Tag[];
+  dark: boolean;
+  onCreateTask: (title: string, tagIds: number[], priority: TaskPriority) => Promise<void>;
+  onCreateTag: (name: string) => Promise<Tag>;
+  onDeleteTag: (tagId: number) => Promise<void>;
+}
+
+export function TaskForm({
+  tags,
+  dark,
+  onCreateTask,
+  onCreateTag,
+  onDeleteTag,
+}: TaskFormProps) {
+  const [title, setTitle] = useState("");
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
+  const [newTagName, setNewTagName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [addingTag, setAddingTag] = useState(false);
+  const [priority, setPriority] = useState<TaskPriority>("medium");
+
+  function toggleTag(id: number) {
+    setSelectedTagIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  async function handleAddTask(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setSubmitting(true);
+    try {
+      await onCreateTask(trimmed, selectedTagIds, priority);
+      setTitle("");
+      setSelectedTagIds([]);
+      setPriority("medium")
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleAddTag() {
+    const trimmed = newTagName.trim();
+    if (!trimmed || addingTag) return;
+    setAddingTag(true);
+    try {
+      const created = await onCreateTag(trimmed);
+      setNewTagName("");
+      setSelectedTagIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
+    } finally {
+      setAddingTag(false);
+      }
+  }
+
+  async function handleRemoveTag(tagId: number) {
+    await onDeleteTag(tagId);
+    setSelectedTagIds((prev) => prev.filter((id) => id !== tagId));
+  }
+
+  return (
+    <div className="matte-card rounded-2xl p-6 space-y-4">
+      <form onSubmit={handleAddTask} className="flex gap-3">
+      <select
+        value={priority}
+        onChange={(e) => setPriority(e.target.value as TaskPriority)}
+        aria-label="РџСЂРёРѕСЂРёС‚РµС‚ Р·Р°РґР°С‡Рё"
+        className="matte-inset px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)] cursor-pointer"
+      >
+        <option value="low">РќРёР·РєРёР№</option>
+        <option value="medium">РЎСЂРµРґРЅРёР№</option>
+        <option value="high">Р’С‹СЃРѕРєРёР№</option>
+      </select>
+        <input
+          maxLength={500}
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="РќРѕРІР°СЏ Р·Р°РґР°С‡Р°..."
+          className="matte-inset flex-1 px-4 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)]"
+        />
+        <button
+          type="submit"
+          disabled={submitting || !title.trim()}
+          className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--itten-terracotta)] hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+        >
+          + Р”РѕР±Р°РІРёС‚СЊ
+        </button>
+      </form>
+
+      {/* Р’С‹Р±РѕСЂ, СЃРѕР·РґР°РЅРёРµ Рё СѓРґР°Р»РµРЅРёРµ С‚РµРіРѕРІ РІ РµРґРёРЅРѕР№ РїР°Р»РёС‚СЂРµ */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-[var(--text-muted)] mr-1">РўРµРіРё:</span>
+        {tags.map((tag) => {
+          const active = selectedTagIds.includes(tag.id);
+          const style = getTagStyle(tag.id, dark);
+          return (
+            <div
+              key={tag.id}
+              style={{
+                backgroundColor: style.bg,
+                color: style.text,
+                borderColor: style.border,
+              }}
+              className={`inline-flex items-center rounded-lg text-xs font-medium border transition ${
+                active ? "ring-2 ring-offset-1 ring-[var(--itten-sage)] opacity-100" : "opacity-80 hover:opacity-100"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => toggleTag(tag.id)}
+                className="px-2.5 py-1 cursor-pointer"
+              >
+                {active ? "вњ“ " : ""}#{tag.name}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRemoveTag(tag.id)}
+                title={`РЈРґР°Р»РёС‚СЊ С‚РµРі #${tag.name}`}
+                aria-label={`РЈРґР°Р»РёС‚СЊ С‚РµРі ${tag.name}`}
+                className="pr-2 pl-0.5 py-1 opacity-60 hover:opacity-100 cursor-pointer"
+              >
+                Г—
+              </button>
+            </div>
+          );
+        })}
+        
+        <div className="inline-flex items-center gap-1.5 ml-auto">
+          <input
+            type="text"
+            maxLength={50}
+            disabled={addingTag}
+            value={newTagName}
+            onChange={(e) => setNewTagName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void handleAddTag();
+              }
+            }}
+            placeholder="+ РЅРѕРІС‹Р№ С‚РµРі"
+            className="matte-inset w-28 px-2.5 py-1 rounded-lg text-xs outline-none disabled:opacity-50"
+          />
+          {newTagName.trim() && (
+            <button
+              type="button"
+              disabled={addingTag}
+              onClick={() => void handleAddTag()}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium text-white bg-[var(--itten-plum)] cursor-pointer disabled:opacity-50"
+            >
+              РћРљ
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\TaskItem.tsx ====================
+import { useState } from "react";
+import type { Tag, Task, TaskPriority } from "../types";
+import { getTagStyle } from "../utils/tagColors";
+
+interface TaskItemProps {
+  task: Task;
+  allTags: Tag[];
+  dark: boolean;
+  onToggle: (taskId: number) => Promise<void>;
+  onUpdateTags: (taskId: number, tagIds: number[]) => Promise<void>;
+  onDelete: (taskId: number) => Promise<void>;
+  onUpdatePriority: (taskId: number, priority: TaskPriority) => Promise<void>
+}
+
+export function TaskItem({
+  task,
+  allTags,
+  dark,
+  onToggle,
+  onUpdateTags,
+  onDelete,
+  onUpdatePriority,
+}: TaskItemProps) {
+  const [editingTags, setEditingTags] = useState(false);
+
+  async function handleToggleTaskTag(tagId: number) {
+    const currentIds = task.tags.map((t) => t.id);
+    const nextIds = currentIds.includes(tagId)
+      ? currentIds.filter((id) => id !== tagId)
+      : [...currentIds, tagId];
+    await onUpdateTags(task.id, nextIds);
+  }
+
+  return (
+    <div className="matte-card rounded-2xl p-4 space-y-3 transition">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => void onToggle(task.id)}
+            aria-label="РџРµСЂРµРєР»СЋС‡РёС‚СЊ СЃС‚Р°С‚СѓСЃ Р·Р°РґР°С‡Рё"
+            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition cursor-pointer ${
+              task.done
+                ? "bg-[var(--itten-sage)] text-white"
+                : "matte-inset hover:border-[var(--itten-sage)]"
+            }`}
+          >
+            {task.done && "вњ“"}
+          </button>
+
+          <div className="min-w-0 space-y-1.5">
+            <p
+              className={`text-sm font-medium truncate ${
+                task.done ? "line-through text-[var(--text-muted)]" : ""
+              }`}
+            >
+              {task.title}
+            </p>
+
+            {/* РџСЂРёРєСЂРµРїР»С‘РЅРЅС‹Рµ С‚РµРіРё (СЃРѕ СЃРЅСЏС‚РёРµРј РІ 1 РєР»РёРє) + РєРЅРѕРїРєР° СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ С‚РµРіРѕРІ */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <select
+                value={task.priority}
+                onChange={(e) => void onUpdatePriority(task.id, e.target.value as TaskPriority)}
+                aria-label="РџСЂРёРѕСЂРёС‚РµС‚ Р·Р°РґР°С‡Рё"
+                className="matte-inset px-2.5 py-1.5 rounded-xl text-xs font-medium outline-none cursor-pointer"
+              >
+                <option value="low">РќРёР·РєРёР№</option>
+                <option value="medium">РЎСЂРµРґРЅРёР№</option>
+                <option value="high">Р’С‹СЃРѕРєРёР№</option>
+                </select>
+              {task.tags.map((tag) => {
+                const style = getTagStyle(tag.id, dark);
+                return (
+                  <span
+                    key={tag.id}
+                    style={{
+                      backgroundColor: style.bg,
+                      color: style.text,
+                      borderColor: style.border,
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border"
+                  >
+                    <span>#{tag.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleTaskTag(tag.id)}
+                      title={`РЎРЅСЏС‚СЊ С‚РµРі #${tag.name} СЃ Р·Р°РґР°С‡Рё`}
+                      aria-label={`РЎРЅСЏС‚СЊ С‚РµРі ${tag.name}`}
+                      className="opacity-60 hover:opacity-100 cursor-pointer leading-none"
+                    >
+                      Г—
+                    </button>
+                  </span>
+                );
+              })}
+
+              {allTags.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setEditingTags((prev) => !prev)}
+                  className="px-2 py-0.5 rounded-md text-[11px] text-[var(--text-muted)] hover:text-[var(--text-main)] matte-inset cursor-pointer"
+                >
+                  {editingTags ? "Р“РѕС‚РѕРІРѕ" : "+ С‚РµРі"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void onDelete(task.id)}
+          aria-label="РЈРґР°Р»РёС‚СЊ Р·Р°РґР°С‡Сѓ"
+          className="matte-inset px-2.5 py-1.5 rounded-xl text-xs text-[var(--text-muted)] hover:text-[var(--itten-terracotta)] shrink-0 cursor-pointer"
+        >
+          вњ•
+        </button>
+      </div>
+
+      {/* Р’С‹РїР°РґР°СЋС‰Р°СЏ РїР°РЅРµР»СЊ РІС‹Р±РѕСЂР° С‚РµРіРѕРІ РґР»СЏ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµР№ Р·Р°РґР°С‡Рё */}
+      {editingTags && (
+        <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
+          {allTags.map((tag) => {
+            const attached = task.tags.some((t) => t.id === tag.id);
+            const style = getTagStyle(tag.id, dark);
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => void handleToggleTaskTag(tag.id)}
+                style={
+                  attached
+                    ? {
+                        backgroundColor: style.bg,
+                        color: style.text,
+                        borderColor: style.border,
+                      }
+                    : undefined
+                }
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                  attached ? "" : "matte-inset border-transparent text-[var(--text-muted)]"
+                }`}
+              >
+                {attached ? "вњ“ " : "+ "}#{tag.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\components\ThemeToggle.tsx ====================
+interface ThemeToggleProps {
+  dark: boolean;
+  onToggle: () => void;
+}
+
+export function ThemeToggle({ dark, onToggle }: ThemeToggleProps) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label="РџРµСЂРµРєР»СЋС‡РёС‚СЊ С‚РµРјСѓ"
+      className="matte-inset inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
+    >
+      {dark ? (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      ) : (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      )}
+      <span>{dark ? "РЎРІРµС‚Р»Р°СЏ" : "РўС‘РјРЅР°СЏ"}</span>
+    </button>
+  );
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\frontend\src\utils\tagColors.ts ====================
+export interface TagStyle {
+  bg: string;
+  text: string;
+  border: string;
+}
+
+const MATTE_TAG_PALETTE: TagStyle[] = [
+  // 1. РџС‹Р»СЊРЅС‹Р№ С€Р°Р»С„РµР№ (Р·РµР»С‘РЅС‹Р№)
+  { bg: "rgba(72, 110, 89, 0.16)", text: "#3B5E4B", border: "rgba(72, 110, 89, 0.36)" },
+  // 2. РџСЂРёРіР»СѓС€С‘РЅРЅР°СЏ С‚РµСЂСЂР°РєРѕС‚Р° (РѕСЂР°РЅР¶РµРІС‹Р№)
+  { bg: "rgba(199, 107, 67, 0.16)", text: "#9E4C29", border: "rgba(199, 107, 67, 0.36)" },
+  // 3. РџС‹Р»СЊРЅР°СЏ СЃР»РёРІР° (С„РёРѕР»РµС‚РѕРІС‹Р№)
+  { bg: "rgba(120, 102, 140, 0.16)", text: "#59496B", border: "rgba(120, 102, 140, 0.36)" },
+  // 4. РџСЂРёРіР»СѓС€С‘РЅРЅР°СЏ РѕС…СЂР° (С‚С‘РїР»С‹Р№ РїРµСЃРѕС‡РЅС‹Р№)
+  { bg: "rgba(181, 143, 66, 0.17)", text: "#7D6022", border: "rgba(181, 143, 66, 0.38)" },
+  // 5. РЎРµСЂРѕ-РіРѕР»СѓР±РѕР№ СЃР»Р°РЅРµС† (С…РѕР»РѕРґРЅС‹Р№ СЃРёРЅРёР№)
+  { bg: "rgba(78, 117, 138, 0.16)", text: "#3A5D70", border: "rgba(78, 117, 138, 0.36)" },
+  // 6. РџС‹Р»СЊРЅР°СЏ СЂРѕР·Р° (РїСЂРёРіР»СѓС€С‘РЅРЅС‹Р№ Р±РѕСЂРґРѕРІС‹Р№)
+  { bg: "rgba(166, 91, 108, 0.16)", text: "#7D3E4C", border: "rgba(166, 91, 108, 0.36)" },
+  // 7. РњРѕСЂСЃРєР°СЏ РІРѕР»РЅР° (РїСЂРёРіР»СѓС€С‘РЅРЅС‹Р№ Р±РёСЂСЋР·РѕРІС‹Р№)
+  { bg: "rgba(69, 128, 122, 0.16)", text: "#32635E", border: "rgba(69, 128, 122, 0.36)" },
+  // 8. РћР»РёРІРєРѕРІС‹Р№ РјРѕС…
+  { bg: "rgba(125, 135, 72, 0.17)", text: "#58612D", border: "rgba(125, 135, 72, 0.38)" },
+];
+
+export function getTagStyle(tagId: number, dark: boolean): TagStyle {
+  const base = MATTE_TAG_PALETTE[Math.abs(tagId) % MATTE_TAG_PALETTE.length];
+  if (!dark) return base;
+
+  // Р’ С‚С‘РјРЅРѕР№ С‚РµРјРµ РґРµР»Р°РµРј С‚РµРєСЃС‚ СЃРІРµС‚Р»РµРµ РґР»СЏ РІС‹СЃРѕРєРѕР№ С‡РёС‚Р°РµРјРѕСЃС‚Рё
+  return {
+    bg: base.bg.replace("0.16", "0.24").replace("0.17", "0.25"),
+    text: "#E6ECE8",
+    border: base.border.replace("0.36", "0.48").replace("0.38", "0.50"),
+  };
+}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\repositories\tags.py ====================
+from sqlalchemy.orm import Session
+
+import models
+
+
+class TagRepository:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_all(self, user_id: int) -> list[models.Tag]:
+        return (
+            self.db.query(models.Tag)
+            .filter(models.Tag.owner_id == user_id)
+            .order_by(models.Tag.name)
+            .all()
+        )
+
+    def get_by_name(self, user_id: int, name: str) -> models.Tag | None:
+        return (
+            self.db.query(models.Tag)
+            .filter(models.Tag.owner_id == user_id, models.Tag.name == name)
+            .first()
+        )
+
+    def get_by_ids(self, user_id: int, tag_ids: list[int]) -> list[models.Tag]:
+        if not tag_ids:
+            return []
+        return (
+            self.db.query(models.Tag)
+            .filter(models.Tag.owner_id == user_id, models.Tag.id.in_(tag_ids))
+            .all()
+        )
+
+    def create(self, user_id: int, name: str) -> models.Tag:
+        tag = models.Tag(owner_id=user_id, name=name)
+        self.db.add(tag)
+        self.db.commit()
+        self.db.refresh(tag)
+        return tag
+
+    def delete(self, user_id: int, tag_id: int) -> bool:
+        tag = (
+            self.db.query(models.Tag)
+            .filter(models.Tag.owner_id == user_id, models.Tag.id == tag_id)
+            .first()
+        )
+        if tag is None:
+            return False
+        self.db.delete(tag)
+        self.db.commit()
+        return True
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\repositories\tasks.py ====================
+from sqlalchemy.orm import Session
+from sqlalchemy import case
+ 
+import models
+ 
+ 
+class TaskRepository:
+  def __init__(self, db: Session):
+      self.db = db
+ 
+  def get_all(self, 
+            user_id: int,
+            done: bool | None, 
+            search: str | None,
+            limit: int, 
+            offset: int = 0,
+            tag: str | None = None,
+            priority: str | None = None,
+            sort_by: str = "id"
+    ) -> list[models.Task]:
+
+    query = self.db.query(models.Task).filter(models.Task.owner_id == user_id)
+
+    if done is not None:
+        query = query.filter(models.Task.done == done)
+    if search:
+       clean_search = (
+                search.strip()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+       query = query.filter(models.Task.title.ilike(f"%{clean_search}%", escape="\\"))
+    if tag:
+       query = query.filter(models.Task.tags.any(models.Tag.name == tag.strip()))
+
+    if priority is not None:
+       query = query.filter(models.Task.priority == priority)
+
+    if sort_by == "priority":
+       priority_order = case({"high": 1, "medium": 2, "low": 3}, value=models.Task.priority, else_=4)
+
+       return query.order_by(priority_order, models.Task.id).offset(offset).limit(limit).all()
+
+    return query.order_by(models.Task.id).offset(offset).limit(limit).all()
+ 
+  def get_by_id(self, task_id: int, user_id: int) -> models.Task | None:
+    return (
+        self.db.query(models.Task)
+        .filter(models.Task.id == task_id, models.Task.owner_id == user_id)
+        .first()
+    )
+ 
+  def create(self, 
+             owner_id: int, 
+             title: str, 
+             done: bool,
+             tags: list[models.Tag] | None = None,
+             priority: str = "medium") -> models.Task:
+    task = models.Task(owner_id=owner_id, title=title, done=done, tags=tags or [], priority=priority)
+    self.db.add(task)
+    self.db.commit()
+    self.db.refresh(task)
+    return task
+ 
+  def save(self, task: models.Task) -> models.Task:
+      self.db.commit()
+      self.db.refresh(task)
+      return task
+ 
+  def delete(self, task: models.Task) -> None:
+      self.db.delete(task)
+      self.db.commit()
+
+  def delete_completed(self, user_id: int) -> int:
+        deleted_count = (
+            self.db.query(models.Task)
+            .filter(
+                models.Task.owner_id == user_id,
+                models.Task.done.is_(True),
+            )
+            .delete(synchronize_session=False)
+        )
+        self.db.commit()
+        return deleted_count
+
+  def get_stats(self, user_id: int) -> dict[str, int]:
+     query = self.db.query(models.Task).filter(models.Task.owner_id == user_id)
+     total = query.count()
+     completed = query.filter(models.Task.done.is_(True)).count()
+     active = total - completed
+     return {"total": total, "completed": completed, "active": active}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\repositories\tokens.py ====================
+from datetime import datetime, timezone
+from sqlalchemy.orm import Session
+import models
+
+
+
+
+class TokenRepository:
+
+    def __init__(self, db: Session):
+        self.db = db
+
+    def is_revoked(self, jti: str) -> bool:
+        
+        token = (self.db.query(models.RevokedToken)
+                .filter(models.RevokedToken.jti == jti)
+                .first()
+        )
+
+        return token is not None
+
+    def add(self, jti: str, expires_at: datetime) -> None:
+        if not self.is_revoked(jti):
+            token = models.RevokedToken(jti=jti, expires_at=expires_at)
+            self.db.add(token)
+            self.db.commit()
+
+    def cleanup_expired(self) -> None:
+        (self.db.query(models.RevokedToken)
+        .filter(models.RevokedToken.expires_at < datetime.now(timezone.utc))
+        .delete()
+        )
+        self.db.commit()
+        
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\repositories\users.py ====================
+from sqlalchemy.orm import Session
+ 
+import models
+ 
+ 
+class UserRepository:
+  def __init__(self, db: Session):
+      self.db = db
+
+ 
+  def get_by_email(self, email: str) -> models.User | None:
+      return self.db.query(models.User).filter(models.User.email == email).first()
+
+ 
+  def create(self, email: str, password_hash: str) -> models.User:
+      user = models.User(email=email, password_hash=password_hash)
+      self.db.add(user)
+      self.db.commit()
+      self.db.refresh(user)
+      return user
+
+
+  def get_by_id(self, user_id: int) -> models.User | None:
+    return self.db.get(models.User, user_id)
+
+  def update_password(self, user: models.User, new_password_hash: str) -> None:
+     user.password_hash = new_password_hash
+     self.db.commit()
+
+  def delete_user(self, user: models.User) -> None:
+     self.db.delete(user)
+     self.db.commit()
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\repositories\__init__.py ====================
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\routes\auth.py ====================
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+import models
+from database import get_db
+from dependencies import get_current_user, oauth2_scheme
+from repositories.users import UserRepository
+from repositories.tokens import TokenRepository
+from schemas import UserCreate, UserOut, TokenOut, UserLogin, PasswordChange, AccountDelete
+from services.auth import AuthService
+ 
+router = APIRouter(prefix="/auth", tags=["auth"])
+ 
+ 
+def get_user_repository(db: Session = Depends(get_db)) -> UserRepository:
+  return UserRepository(db)
+
+def get_token_repository(db: Session = Depends(get_db)) -> TokenRepository:
+  return TokenRepository(db)
+
+ 
+ 
+def get_auth_service(
+  repo: UserRepository = Depends(get_user_repository),
+  token_repo: TokenRepository = Depends(get_token_repository)
+) -> AuthService:
+  return AuthService(repo,token_repo)
+ 
+ 
+@router.post("/register", response_model=UserOut, status_code=201)
+def register(
+  payload: UserCreate,
+  service: AuthService = Depends(get_auth_service),
+):
+  return service.register(payload)
+ 
+ 
+@router.post("/login", response_model=TokenOut)
+def login(
+  payload: UserLogin,
+  service: AuthService = Depends(get_auth_service),
+):
+  return service.authenticate(payload.email, payload.password)
+
+@router.post("/logout", status_code=204, dependencies=[Depends(get_current_user)])
+def logout(
+  token: str = Depends(oauth2_scheme),
+  service: AuthService = Depends(get_auth_service),
+):
+  service.logout(token)
+
+@router.get("/me", response_model=UserOut)
+def get_me(current_user: models.User = Depends(get_current_user),):
+  return current_user
+
+@router.patch("/change_password", status_code=204)
+def change_password(payload: PasswordChange,
+                    token: str = Depends(oauth2_scheme),
+                    current_user: models.User = Depends(get_current_user),
+                    service: AuthService = Depends(get_auth_service),
+                    ):
+  service.change_password(current_user, payload.current_password, payload.new_password, token)
+
+@router.delete("/me", status_code=204)
+def delete_account(payload: AccountDelete,
+              token: str = Depends(oauth2_scheme),
+              current_user: models.User = Depends(get_current_user),
+              service: AuthService = Depends(get_auth_service),
+              ):
+  service.delete_account(current_user, payload.password, token)
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\routes\tags.py ====================
+from fastapi import APIRouter, Depends, Response
+from sqlalchemy.orm import Session
+
+import models
+from database import get_db
+from dependencies import get_current_user
+from repositories.tags import TagRepository
+from schemas import TagCreate, TagOut
+from services.tags import TagService
+
+router = APIRouter(prefix="/tags", tags=["tags"])
+
+
+def get_tag_repository(db: Session = Depends(get_db)) -> TagRepository:
+    return TagRepository(db)
+
+
+def get_tag_service(
+    repo: TagRepository = Depends(get_tag_repository),
+) -> TagService:
+    return TagService(repo)
+
+
+@router.get("", response_model=list[TagOut])
+def get_tags(
+    service: TagService = Depends(get_tag_service),
+    current_user: models.User = Depends(get_current_user),
+):
+    return service.get_all(current_user.id)
+
+
+@router.post("", response_model=TagOut, status_code=201)
+def create_tag(
+    payload: TagCreate,
+    service: TagService = Depends(get_tag_service),
+    current_user: models.User = Depends(get_current_user),
+):
+    return service.create(current_user.id, payload)
+
+
+@router.delete("/{tag_id}", status_code=204)
+def delete_tag(
+    tag_id: int,
+    service: TagService = Depends(get_tag_service),
+    current_user: models.User = Depends(get_current_user),
+):
+    service.delete(current_user.id, tag_id)
+    return Response(status_code=204)
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\routes\tasks.py ====================
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+from typing import Literal
+ 
+import models
+from database import get_db
+from dependencies import get_current_user
+from repositories.tasks import TaskRepository
+from repositories.tags import TagRepository
+from schemas import Task, TaskCreate, TaskUpdate, TaskStatsOut, TaskPriority
+from services.tasks import TaskService
+ 
+router = APIRouter(prefix="/tasks", tags=["tasks"])
+ 
+def get_tag_repository(db: Session = Depends(get_db)) -> TagRepository:
+    return TagRepository(db)
+
+def get_task_repository(db: Session = Depends(get_db)) -> TaskRepository:
+  return TaskRepository(db)
+ 
+ 
+def get_task_service(
+    repo: TaskRepository = Depends(get_task_repository),
+    tag_repo: TagRepository = Depends(get_tag_repository),
+) -> TaskService:
+    return TaskService(repo, tag_repo)
+ 
+ 
+@router.get("", response_model=list[Task])
+def get_tasks(
+    done: bool | None = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
+    tag: str | None = Query(default=None, min_length=1, max_length=50),
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    service: TaskService = Depends(get_task_service),
+    current_user: models.User = Depends(get_current_user),
+    priority: TaskPriority | None = None,
+    sort_by: Literal["id", "priority"] = "id",
+    
+):
+    return service.get_all(
+        user_id=current_user.id,
+        done=done,
+        search=search,
+        limit=limit,
+        offset=offset,
+        tag=tag,
+        priority=priority,
+        sort_by=sort_by,
+    )
+ 
+@router.get("/stats", response_model=TaskStatsOut)
+def get_stats(
+  service: TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user)
+  ):
+  return service.get_stats(current_user.id)
+
+
+@router.get("/{task_id}", response_model=Task)
+def get_task(
+  task_id: int,
+  service: TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user),
+):
+  return service.get_or_404(task_id, current_user.id)
+ 
+ 
+@router.post("", response_model=Task, status_code=201)
+def create_task(
+  payload: TaskCreate,
+  service: TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user),
+):
+  return service.create(payload, current_user.id)
+ 
+
+@router.patch("/{task_id}", response_model=Task)
+def update_task(
+  task_id: int,
+  payload: TaskUpdate,
+  service: TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user),
+):
+  return service.update(task_id, payload, current_user.id)
+
+ 
+@router.delete("/completed", status_code=200)
+def delete_completed(
+  service:TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user),
+):
+  deleted_count = service.delete_completed(current_user.id)
+  
+  return {"deleted_count": deleted_count}
+
+@router.delete("/{task_id}", status_code=204)
+def delete_task(
+  task_id: int,
+  service: TaskService = Depends(get_task_service),
+  current_user: models.User = Depends(get_current_user),
+):
+  service.delete(task_id, current_user.id)
+
+
+@router.patch("/{task_id}/toggle", response_model=Task)
+def toggle_task(
+    task_id: int,
+    service: TaskService = Depends(get_task_service),
+    current_user: models.User = Depends(get_current_user),
+):
+    return service.toggle_done(task_id, current_user.id)
+
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\routes\__init__.py ====================
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\services\auth.py ====================
+from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
+from datetime import datetime, timezone
+
+import models 
+from repositories.users import UserRepository
+from repositories.tokens import TokenRepository
+from schemas import UserCreate
+from security import hash_password, verify_password, create_access_token, decode_access_token
+
+
+DUMMY_PASSWORD_HASH = "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/HS.iK8i"
+
+
+
+
+class AuthService:
+  def __init__(self, repo: UserRepository, token_repo: TokenRepository):
+      self.repo = repo
+      self.token_repo = token_repo
+ 
+  def register(self, payload: UserCreate):
+      normalized_email = payload.email.strip().lower()
+      if self.repo.get_by_email(normalized_email) is not None:
+          raise HTTPException(status_code=409, detail="Email already registered")
+      try:
+         return self.repo.create(
+          email=normalized_email,
+          password_hash=hash_password(payload.password),
+      )
+      except IntegrityError:
+        raise HTTPException(status_code=409, detail="Email already registered")
+ 
+  def authenticate(self, email: str, password: str):
+    normalized_email = email.strip().lower()
+    user = self.repo.get_by_email(normalized_email)
+
+    if user is None:
+       verify_password(password, DUMMY_PASSWORD_HASH)
+       raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not verify_password(password, user.password_hash):
+       raise HTTPException(status_code=401, detail="Invalid credentials")
+    return {
+        "access_token": create_access_token(user.id),
+        "token_type": "bearer",
+    }
+
+  def logout(self, token: str) -> None:
+     payload = decode_access_token(token)
+     expires_at = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
+     self.token_repo.add(payload["jti"], expires_at)
+     self.token_repo.cleanup_expired()
+
+  def change_password(self, user: models.User, current_password: str, new_password: str, token: str) -> None:
+     if not verify_password(current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Incorrect current password")
+     if verify_password(new_password, user.password_hash):
+          raise HTTPException(status_code=400, detail="New password must differ from current password")
+     
+     self.repo.update_password(user,hash_password(new_password))
+
+     self.logout(token)
+     
+
+
+  def delete_account(self, user: models.User, password: str, token: str) -> None:
+   if not verify_password(password, user.password_hash): 
+      raise HTTPException(status_code=400, detail="Incorrect password")
+
+   self.logout(token)
+
+   self.repo.delete_user(user)
+ 
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\services\tags.py ====================
+from fastapi import HTTPException
+
+import models
+from repositories.tags import TagRepository
+from schemas import TagCreate
+
+
+class TagService:
+    def __init__(self, repo: TagRepository):
+        self.repo = repo
+
+    def get_all(self, user_id: int) -> list[models.Tag]:
+        return self.repo.get_all(user_id)
+
+    def create(self, user_id: int, payload: TagCreate) -> models.Tag:
+        clean_name = payload.name.strip()
+        if not clean_name:
+            raise HTTPException(status_code=422, detail="Tag name cannot be empty")
+        if self.repo.get_by_name(user_id, clean_name) is not None:
+            raise HTTPException(status_code=409, detail="Tag already exists")
+        return self.repo.create(user_id=user_id, name=clean_name)
+
+    def delete(self, user_id: int, tag_id: int) -> None:
+        if not self.repo.delete(user_id=user_id, tag_id=tag_id):
+            raise HTTPException(status_code=404, detail="Tag not found")
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\services\tasks.py ====================
+import models
+from fastapi import HTTPException
+
+from repositories.tags import TagRepository 
+from repositories.tasks import TaskRepository
+from schemas import TaskCreate, TaskUpdate
+ 
+ 
+class TaskService:
+  def __init__(self, repo: TaskRepository, tag_repo: TagRepository | None = None):
+      self.repo = repo
+      self.tag_repo = tag_repo
+
+
+  def _resolve_tags(self, user_id: int, tag_ids: list[int]) -> list[models.Tag]:
+        if not tag_ids or self.tag_repo is None:
+            return []
+        unique_ids = list(set(tag_ids))
+        tags = self.tag_repo.get_by_ids(user_id=user_id, tag_ids=unique_ids)
+        if len(tags) != len(unique_ids):
+            raise HTTPException(status_code=404, detail="One or more tags not found")
+        return tags  
+
+ 
+  def get_all(self,
+            user_id: int, 
+            done: bool | None, 
+            search: str | None,
+            limit: int, 
+            offset: int = 0,
+            tag: str | None = None,
+            priority: str | None = None,
+            sort_by: str = "id" 
+            ) -> list[models.Task]:
+      
+      return self.repo.get_all(
+            user_id=user_id,
+            done=done,
+            search=search,
+            limit=limit,
+            offset=offset,
+            tag=tag,
+            priority=priority,
+            sort_by=sort_by
+        )
+
+ 
+  def get_or_404(self, task_id: int, user_id: int):
+      task = self.repo.get_by_id(task_id, user_id)
+      if task is None:
+          raise HTTPException(status_code=404, detail="Task not found")
+      return task
+
+ 
+  def create(self, payload: TaskCreate, user_id: int,):
+        tags = self._resolve_tags(user_id, payload.tag_ids)
+        return self.repo.create(
+            owner_id=user_id,
+            title=payload.title,
+            done=payload.done,
+            tags=tags,
+            priority=payload.priority,
+        )
+
+ 
+  def update(self, task_id: int, payload: TaskUpdate, user_id: int):
+        task = self.get_or_404(task_id, user_id)
+        if payload.title is not None:
+            task.title = payload.title
+        if payload.done is not None:
+            task.done = payload.done
+        if payload.tag_ids is not None:
+            task.tags = self._resolve_tags(user_id, payload.tag_ids)
+        if payload.priority is not None:
+            task.priority = payload.priority
+        return self.repo.save(task)
+ 
+  def delete(self, task_id: int, user_id: int) -> None:
+      task = self.get_or_404(task_id, user_id)
+      self.repo.delete(task)
+
+
+  def delete_completed(self, user_id: int) -> int:
+      return self.repo.delete_completed(user_id)
+
+
+  def toggle_done(self, task_id: int, user_id: int) -> models.Task:
+      task = self.get_or_404(task_id, user_id)
+      task.done = not task.done
+      return self.repo.save(task)
+
+  def get_stats(self, user_id: int) -> dict[str, int]:
+      return self.repo.get_stats(user_id)
+
+
+ 
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\services\__init__.py ====================
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\conftest.py ====================
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+ 
+from config import settings
+from database import Base, get_db
+from main import app
+ 
+ 
+@pytest.fixture(scope="session")
+def engine():
+  engine = create_engine(settings.test_database_url)
+  Base.metadata.drop_all(engine)
+  Base.metadata.create_all(engine)
+  yield engine
+  Base.metadata.drop_all(engine)
+  engine.dispose()
+ 
+ 
+@pytest.fixture
+def db_session(engine):
+  connection = engine.connect()
+  transaction = connection.begin()
+  session = Session(bind=connection, join_transaction_mode="create_savepoint")
+ 
+  yield session
+ 
+  session.close()
+  transaction.rollback()
+  connection.close()
+ 
+ 
+@pytest.fixture
+def client(db_session):
+  def override_get_db():
+      yield db_session
+ 
+  app.dependency_overrides[get_db] = override_get_db
+  yield TestClient(app)
+  app.dependency_overrides.clear()
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\helpers.py ====================
+from fastapi.testclient import TestClient
+ 
+ 
+def register_and_login(client: TestClient, email: str, password: str) -> dict:
+  client.post("/auth/register", json={"email": email, "password": password})
+  response = client.post(
+      "/auth/login",
+      json={"email": email, "password": password},
+  )
+  token = response.json()["access_token"]
+  return {"Authorization": f"Bearer {token}"}
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\test_auth.py ====================
+from helpers import register_and_login
+
+
+def test_register_duplicate_email_409(client):
+  payload = {"email": "alice@example.com", "password": "qwerty123"}
+  client.post("/auth/register", json=payload)
+ 
+  response = client.post("/auth/register", json=payload)
+ 
+  assert response.status_code == 409
+ 
+ 
+def test_login_wrong_password_401(client):
+  client.post(
+      "/auth/register",
+      json={"email": "alice@example.com", "password": "qwerty123"},
+  )
+ 
+  response = client.post(
+      "/auth/login",
+      json={"email": "alice@example.com", "password": "wrong-password"},
+  )
+ 
+  assert response.status_code == 401
+
+
+def test_get_me(client):
+
+  headers = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+  response = client.get("/auth/me", headers=headers)
+  assert response.status_code == 200
+  
+  data = response.json()
+  assert data["email"] == "alice@example.com"
+  assert isinstance(data["id"], int)
+  assert "password_hash" not in data
+
+
+def test_get_me_unauthorized(client):
+    response = client.get("/auth/me")
+    assert response.status_code == 401
+
+
+def test_logout_revokes_token(client):
+   alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+   response = client.get("/auth/me", headers=alice)
+   assert response.status_code == 200
+
+   response = client.post("/auth/logout", headers=alice)
+   assert response.status_code == 204
+
+   response = client.get("/auth/me", headers=alice)
+   assert response.status_code == 401
+
+def test_logout_twice_fails(client):
+   alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+   
+   response = client.get("/auth/me", headers=alice)
+   assert response.status_code == 200
+   
+   response = client.post("/auth/logout", headers=alice)
+   assert response.status_code == 204
+
+   response = client.post("/auth/logout", headers=alice)
+   assert response.status_code == 401
+
+def test_logout_without_token(client):
+   response = client.post("/auth/logout")
+   assert response.status_code == 401
+
+def test_change_password(client):
+   alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+   response = client.patch("/auth/change_password", json={"current_password": "qwerty1234", "new_password": "123456789qwerty"}, headers=alice)
+   assert response.status_code == 400
+   assert response.json()["detail"] == "Incorrect current password"
+   
+   response = client.patch("/auth/change_password", json={"current_password": "qwerty123", "new_password": "qwerty123"}, headers=alice)
+   assert response.status_code == 400
+   assert response.json()["detail"] == "New password must differ from current password"
+
+   response = client.patch("/auth/change_password", json={"current_password": "qwerty123", "new_password": "123456789qwerty"}, headers=alice)
+   assert response.status_code == 204
+
+   response = client.post("/auth/login", json={"email": "alice@example.com", "password": "qwerty123"},)
+   assert response.status_code == 401
+
+   response = client.post("/auth/login", json={"email": "alice@example.com", "password": "123456789qwerty"},)
+   assert response.status_code == 200
+   assert client.get("/auth/me", headers=alice).status_code == 401
+
+
+def test_delete_account(client):
+  alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+  response = client.request("DELETE", "/auth/me", json = {"password": "qdfs4j2icbi2"}, headers=alice)
+  assert response.status_code == 400
+  
+  response = client.request("DELETE", "/auth/me", json = {"password": "qwerty123"}, headers=alice)
+  assert response.status_code == 204
+  assert client.get("/auth/me", headers=alice).status_code == 401
+
+
+   
+
+   
+
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\test_basic.py ====================
+import importlib
+from fastapi.testclient import TestClient
+import config
+import main
+
+
+
+def test_openapi_available(client):
+  response = client.get("/openapi.json")
+  assert response.status_code == 200
+  assert response.json()["info"]["title"] == "FastAPI"
+
+
+def test_openapi_disabled_in_prod(monkeypatch):
+    monkeypatch.setattr(config.settings, "environment", "prod")
+    importlib.reload(main)
+    prod_client = TestClient(main.app)
+
+    assert prod_client.get("/openapi.json").status_code == 404
+    assert prod_client.get("/docs").status_code == 404
+ 
+ 
+def test_tasks_require_auth(client):
+  response = client.get("/tasks")
+  assert response.status_code == 401
+ 
+ 
+def test_register_login_and_list_tasks(client):
+  register = client.post(
+      "/auth/register",
+      json={"email": "alice@example.com", "password": "qwerty123"},
+  )
+  assert register.status_code == 201
+ 
+  login = client.post(
+      "/auth/login",
+      json={"email": "alice@example.com", "password": "qwerty123"},
+  )
+  assert login.status_code == 200
+  token = login.json()["access_token"]
+ 
+  tasks = client.get("/tasks", headers={"Authorization": f"Bearer {token}"})
+  assert tasks.status_code == 200
+  assert tasks.json() == []
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\test_cors.py ====================
+def test_cors_preflight(client):
+    response = client.options(
+        "/tasks",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "Authorization",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\test_tags.py ====================
+from helpers import register_and_login
+
+
+def test_tags_crud_and_uniqueness(client):
+    alice = register_and_login(client, "alice@example.com", "qwerty123")
+    bob = register_and_login(client, "bob@example.com", "qwerty123")
+
+    # РЎРѕР·РґР°РЅРёРµ С‚РµРіРѕРІ РђР»РёСЃРѕР№
+    res1 = client.post("/tags", json={"name": "СЂР°Р±РѕС‚Р°"}, headers=alice)
+    assert res1.status_code == 201
+    tag_id = res1.json()["id"]
+    assert res1.json()["name"] == "СЂР°Р±РѕС‚Р°"
+
+    # Р”СѓР±Р»РёРєР°С‚ С‚РµРіР° Сѓ С‚РѕРіРѕ Р¶Рµ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ -> 409
+    dup_res = client.post("/tags", json={"name": "СЂР°Р±РѕС‚Р°"}, headers=alice)
+    assert dup_res.status_code == 409
+
+    # Р‘РѕР± РјРѕР¶РµС‚ СЃРѕР·РґР°С‚СЊ С‚РµРі СЃ С‚Р°РєРёРј Р¶Рµ РёРјРµРЅРµРј -> 201
+    bob_res = client.post("/tags", json={"name": "СЂР°Р±РѕС‚Р°"}, headers=bob)
+    assert bob_res.status_code == 201
+
+    # РђР»РёСЃР° РІРёРґРёС‚ С‚РѕР»СЊРєРѕ СЃРІРѕР№ 1 С‚РµРі
+    list_res = client.get("/tags", headers=alice)
+    assert list_res.status_code == 200
+    assert len(list_res.json()) == 1
+
+    # Р‘РѕР± РЅРµ РјРѕР¶РµС‚ СѓРґР°Р»РёС‚СЊ С‡СѓР¶РѕР№ С‚РµРі РђР»РёСЃС‹ -> 404
+    del_forbidden = client.delete(f"/tags/{tag_id}", headers=bob)
+    assert del_forbidden.status_code == 404
+
+    # РђР»РёСЃР° СѓРґР°Р»СЏРµС‚ СЃРІРѕР№ С‚РµРі -> 204
+    del_ok = client.delete(f"/tags/{tag_id}", headers=alice)
+    assert del_ok.status_code == 204
+
+
+def test_tasks_with_tags_and_filter(client):
+    alice = register_and_login(client, "alice@example.com", "qwerty123")
+
+    t_work = client.post("/tags", json={"name": "Р±СЌРєРµРЅРґ"}, headers=alice).json()
+    t_urgent = client.post("/tags", json={"name": "СЃСЂРѕС‡РЅРѕ"}, headers=alice).json()
+
+    # РЎРѕР·РґР°С‘Рј Р·Р°РґР°С‡Сѓ СЃ РґРІСѓРјСЏ С‚РµРіР°РјРё Рё Р·Р°РґР°С‡Сѓ Р±РµР· С‚РµРіРѕРІ
+    task1 = client.post(
+        "/tasks",
+        json={"title": "РќР°СЃС‚СЂРѕРёС‚СЊ С‚РµРіРё", "done": False, "tag_ids": [t_work["id"], t_urgent["id"]]},
+        headers=alice,
+    )
+    assert task1.status_code == 201
+    assert len(task1.json()["tags"]) == 2
+
+    client.post("/tasks", json={"title": "РћР±С‹С‡РЅР°СЏ Р·Р°РґР°С‡Р°", "done": False}, headers=alice)
+
+    # Р¤РёР»СЊС‚СЂСѓРµРј Р·Р°РґР°С‡Рё РїРѕ С‚РµРіСѓ ?tag=СЃСЂРѕС‡РЅРѕ
+    filtered = client.get("/tasks", params={"tag": "СЃСЂРѕС‡РЅРѕ"}, headers=alice)
+    assert filtered.status_code == 200
+    data = filtered.json()
+    assert len(data) == 1
+    assert data[0]["title"] == "РќР°СЃС‚СЂРѕРёС‚СЊ С‚РµРіРё"
+==================== FILE: C:\Users\Difrat\Documents\Python_Academy\tasklist\tests\test_tasks.py ====================
+import pytest
+ 
+from helpers import register_and_login
+ 
+ 
+def test_create_task(client):
+  headers = register_and_login(client, "alice@example.com", "qwerty123")
+ 
+  response = client.post(
+      "/tasks",
+      json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": False},
+      headers=headers,
+  )
+ 
+  assert response.status_code == 201
+  body = response.json()
+  assert body["id"] > 0
+  assert body["title"] == "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ"
+  assert body["done"] is False
+ 
+ 
+def test_user_cannot_see_other_users_tasks(client):
+  bob = register_and_login(client, "bob@example.com", "qwerty123")
+  client.post("/tasks", json={"title": "Bob's secret"}, headers=bob)
+ 
+  alice = register_and_login(client, "alice@example.com", "qwerty123")
+  response = client.get("/tasks", headers=alice)
+ 
+  assert response.status_code == 200
+  assert response.json() == []
+ 
+ 
+@pytest.mark.parametrize("done,expected_count", [(True, 1), (False, 1)])
+def test_list_tasks_filter_by_done(client, done, expected_count):
+  headers = register_and_login(client, "alice@example.com", "qwerty123")
+  client.post("/tasks", json={"title": "Р“РѕС‚РѕРІРѕ", "done": True}, headers=headers)
+  client.post("/tasks", json={"title": "Р’ РїСЂРѕС†РµСЃСЃРµ", "done": False}, headers=headers)
+ 
+  response = client.get("/tasks", params={"done": done}, headers=headers)
+ 
+  assert response.status_code == 200
+  assert len(response.json()) == expected_count
+
+
+def test_delete_completed_tasks(client):
+    alice = register_and_login(client, "alice@example.com", "qwerty123")
+    bob = register_and_login(client, "bob@example.com", "qwerty123")
+
+    client.post("/tasks", json={"title": "РђРєС‚РёРІРЅР°СЏ Р·Р°РґР°С‡Р°", "done": False}, headers=alice)
+    client.post("/tasks", json={"title": "Р’С‹РїРѕР»РЅРµРЅРЅР°СЏ 1", "done": True}, headers=alice)
+    client.post("/tasks", json={"title": "Р’С‹РїРѕР»РЅРµРЅРЅР°СЏ 2", "done": True}, headers=alice)
+    client.post("/tasks", json={"title": "Р’С‹РїРѕР»РЅРµРЅРЅР°СЏ Р·Р°РґР°С‡Р° Р‘РѕР±Р°", "done": True}, headers=bob)
+
+    response = client.delete("/tasks/completed", headers=alice)
+    assert response.status_code == 200
+    assert response.json() == {"deleted_count": 2}
+
+    alice_remaining = client.get("/tasks", headers=alice).json()
+    assert len(alice_remaining) == 1
+    assert alice_remaining[0]["title"] == "РђРєС‚РёРІРЅР°СЏ Р·Р°РґР°С‡Р°"
+
+    bob_remaining = client.get("/tasks", headers=bob).json()
+    assert len(bob_remaining) == 1
+    assert bob_remaining[0]["title"] == "Р’С‹РїРѕР»РЅРµРЅРЅР°СЏ Р·Р°РґР°С‡Р° Р‘РѕР±Р°"
+
+def test_list_tasks_pagination(client):
+    headers = register_and_login(client, "alice@example.com", "qwerty123")
+    for i in range(1, 6):
+        client.post("/tasks", json={"title": f"Р—Р°РґР°С‡Р° {i}", "done": False}, headers=headers)
+
+    page_1 = client.get("/tasks", params={"limit": 2, "offset": 0}, headers=headers)
+    assert page_1.status_code == 200
+    assert [t["title"] for t in page_1.json()] == ["Р—Р°РґР°С‡Р° 1", "Р—Р°РґР°С‡Р° 2"]
+
+    page_2 = client.get("/tasks", params={"limit": 2, "offset": 2}, headers=headers)
+    assert page_2.status_code == 200
+    assert [t["title"] for t in page_2.json()] == ["Р—Р°РґР°С‡Р° 3", "Р—Р°РґР°С‡Р° 4"]
+
+    page_3 = client.get("/tasks", params={"limit": 2, "offset": 4}, headers=headers)
+    assert page_3.status_code == 200
+    assert [t["title"] for t in page_3.json()] == ["Р—Р°РґР°С‡Р° 5"]
+
+
+def test_list_tasks_pagination_validation(client):
+    headers = register_and_login(client, "alice@example.com", "qwerty123")
+    response = client.get("/tasks", params={"limit": 0, "offset": -1}, headers=headers)
+    assert response.status_code == 422
+
+
+def test_toggle_task_done(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+   bob = register_and_login(client, "bobe@mail.comm", "qwerty123bob")
+
+   created_task = client.post(
+      "/tasks",
+      json={"title":"РџСЂРѕРІРµСЂРєР° toggle", "done": False},
+      headers=alice,
+  ).json()
+   task_id = created_task["id"]
+
+   alice_toggle_task_done_true = client.patch(f"/tasks/{task_id}/toggle", headers=alice)
+   assert alice_toggle_task_done_true.status_code == 200
+   assert client.get(f"/tasks/{task_id}", headers=alice).json()["done"] is True
+
+   alice_toggle_task_done_false = client.patch(f"/tasks/{task_id}/toggle", headers=alice)
+   assert alice_toggle_task_done_false.status_code == 200
+   assert client.get(f"/tasks/{task_id}", headers=alice).json()["done"] is False
+
+   res_bob = client.patch(f"/tasks/{task_id}/toggle", headers=bob)
+   assert res_bob.status_code == 404
+
+def test_search_task(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+   client.post("/tasks", json={"title": "РђРєС‚РёРІРЅР°СЏ Р·Р°РґР°С‡Р°", "done": False}, headers=alice)
+
+   task = client.get("/tasks", params={"search": "Р·Р°РґР°С‡Р°"}, headers=alice)
+
+   assert task.status_code == 200
+   assert len(task.json()) == 1
+   assert task.json()[0]["title"] == "РђРєС‚РёРІРЅР°СЏ Р·Р°РґР°С‡Р°"
+
+
+def test_get_stats(client):
+   
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+   bob = register_and_login(client, "bob@example.com", "qwerty123")
+
+   emp_result = client.get("/tasks/stats", headers=alice)
+   assert emp_result.status_code == 200
+   assert emp_result.json() == {"total": 0, "completed": 0, "active": 0}
+
+   client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "РќР°РєРѕСЂРјРёС‚СЊ Р¶РёСЂР°С„Р°", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ СЃС‚СЂРµРјСЏРЅРєСѓ РґР»СЏ РєРѕСЂРѕРјР»РµРЅРёСЏ Р¶РёСЂР°С„Р°", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "РќРµ С…РѕРґРёС‚СЊ С‚СѓРґР° РєСѓРґР° Р·Р°РїСЂРµС‰РµРЅРѕ", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "Р”РѕРєР°Р·Р°С‚СЊ Р·Р°РґР°С‡Сѓ С‚С‹СЃСЏС‡РµР»РµС‚РёСЏ", "done": False}, headers=alice)
+   client.post("/tasks", json={"title": "Р”РѕРєР°Р·Р°С‚СЊ Р·Р°РґР°С‡Сѓ С‚С‹СЃСЏС‡РµР»РµС‚РёСЏ", "done": False}, headers=bob)
+
+   result = client.get("/tasks/stats", headers=alice)
+   assert result.status_code == 200
+   assert result.json() == {"total": 5, "completed": 4, "active": 1}
+
+def test_task_priority_default_and_update(client):
+   
+    alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+    response = client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True}, headers=alice)
+    assert response.status_code == 201
+    assert response.json()["priority"] == "medium"
+
+    response = client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True, "priority": "high"}, headers=alice)
+    assert response.status_code == 201
+    assert response.json()["priority"] == "high"
+    
+    task_id = response.json()["id"]
+
+    response = client.patch(f"/tasks/{task_id}", json={"priority": "low"}, headers=alice)
+    assert response.status_code == 200 
+    assert response.json()["priority"] == "low"
+
+    response = client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True, "priority": "urgent"}, headers=alice)
+    assert response.status_code == 422
+
+
+def test_filter_tasks_by_priority(client):
+   
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+   client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True}, headers=alice)
+   client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True, "priority": "high"}, headers=alice)
+
+   response = client.get("/tasks?priority=high", headers=alice)
+   assert response.status_code == 200
+
+   response = client.get("/tasks?priority=low", headers=alice)
+   assert response.status_code == 200
+   assert response.json() == []
+
+   client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True, "priority": "low"}, headers=alice)
+   response = client.get("/tasks?priority=high", headers=alice)
+   assert len(response.json()) == 1
+
+def test_sort_tasks_by_priority(client):
+    alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+    client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True}, headers=alice)
+    client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True, "priority": "high"}, headers=alice)
+    client.post("/tasks", json={"title": "РљСѓРїРёС‚СЊ РјРѕР»РѕРєРѕ", "done": True, "priority": "low"}, headers=alice)
+
+    response = client.get("/tasks", params = {"sort_by": "priority"}, headers=alice)
+    assert response.status_code == 200
+    assert [task["priority"] for task in response.json()] == ["high", "medium", "low"]
+

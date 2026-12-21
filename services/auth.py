@@ -1,7 +1,8 @@
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
- 
+
+import models 
 from repositories.users import UserRepository
 from repositories.tokens import TokenRepository
 from schemas import UserCreate
@@ -49,8 +50,24 @@ class AuthService:
      expires_at = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
      self.token_repo.add(payload["jti"], expires_at)
      self.token_repo.cleanup_expired()
+
+  def change_password(self, user: models.User, current_password: str, new_password: str, token: str) -> None:
+     if not verify_password(current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Incorrect current password")
+     if verify_password(new_password, user.password_hash):
+          raise HTTPException(status_code=400, detail="New password must differ from current password")
+     
+     self.repo.update_password(user,hash_password(new_password))
+
+     self.logout(token)
      
 
 
+  def delete_account(self, user: models.User, password: str, token: str) -> None:
+   if not verify_password(password, user.password_hash): 
+      raise HTTPException(status_code=400, detail="Incorrect password")
 
+   self.logout(token)
+
+   self.repo.delete_user(user)
  
