@@ -69,5 +69,46 @@ def test_logout_twice_fails(client):
 def test_logout_without_token(client):
    response = client.post("/auth/logout")
    assert response.status_code == 401
+
+def test_change_password(client):
+   alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+   response = client.patch("/auth/change_password", json={"current_password": "qwerty1234", "new_password": "123456789qwerty"}, headers=alice)
+   assert response.status_code == 400
+   assert response.json()["detail"] == "Incorrect current password"
+   
+   response = client.patch("/auth/change_password", json={"current_password": "qwerty123", "new_password": "qwerty123"}, headers=alice)
+   assert response.status_code == 400
+   assert response.json()["detail"] == "New password must differ from current password"
+
+   response = client.patch("/auth/change_password", json={"current_password": "qwerty123", "new_password": "123456789qwerty"}, headers=alice)
+   assert response.status_code == 204
+
+   response = client.post("/auth/login", json={"email": "alice@example.com", "password": "qwerty123"},)
+   assert response.status_code == 401
+
+   response = client.post("/auth/login", json={"email": "alice@example.com", "password": "123456789qwerty"},)
+   assert response.status_code == 200
+   assert client.get("/auth/me", headers=alice).status_code == 401
+
+
+def test_delete_account(client):
+  alice = register_and_login(client, email="alice@example.com", password="qwerty123")
+
+
+  response = client.request("DELETE", "/auth/me", json = {"password": "qdfs4j2icbi2"}, headers=alice)
+  assert response.status_code == 400
+  
+  response = client.request("DELETE", "/auth/me", json = {"password": "qwerty123"}, headers=alice)
+  assert response.status_code == 204
+  assert client.get("/auth/me", headers=alice).status_code == 401
+
+
+  response = client.post("/auth/login", json={"email": "alice@example.com", "password": "qwerty123"}, headers=alice)
+  assert response.status_code == 401
+
+ 
+   
+
    
 

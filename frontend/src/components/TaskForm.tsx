@@ -39,7 +39,7 @@ export function TaskForm({
       await onCreateTask(trimmed, selectedTagIds, priority);
       setTitle("");
       setSelectedTagIds([]);
-      setPriority("medium")
+      setPriority("medium");
     } finally {
       setSubmitting(false);
     }
@@ -55,7 +55,7 @@ export function TaskForm({
       setSelectedTagIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
     } finally {
       setAddingTag(false);
-      }
+    }
   }
 
   async function handleRemoveTag(tagId: number) {
@@ -66,16 +66,28 @@ export function TaskForm({
   return (
     <div className="matte-card rounded-2xl p-6 space-y-4">
       <form onSubmit={handleAddTask} className="flex gap-3">
-      <select
-        value={priority}
-        onChange={(e) => setPriority(e.target.value as TaskPriority)}
-        aria-label="Приоритет задачи"
-        className="matte-inset px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)] cursor-pointer"
-      >
-        <option value="low">Низкий</option>
-        <option value="medium">Средний</option>
-        <option value="high">Высокий</option>
-      </select>
+        <div className="relative flex items-center">
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as TaskPriority)}
+            aria-label="Приоритет задачи"
+            className="matte-inset appearance-none pl-4 pr-9 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)] cursor-pointer"
+          >
+            <option value="low">Низкий</option>
+            <option value="medium">Средний</option>
+            <option value="high">Высокий</option>
+          </select>
+          <svg
+            className="w-4 h-4 pointer-events-none absolute right-3 opacity-75"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
         <input
           maxLength={500}
           type="text"
@@ -130,7 +142,7 @@ export function TaskForm({
             </div>
           );
         })}
-        
+
         <div className="inline-flex items-center gap-1.5 ml-auto">
           <input
             type="text"
@@ -162,3 +174,4 @@ export function TaskForm({
     </div>
   );
 }
+

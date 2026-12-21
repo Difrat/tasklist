@@ -21,7 +21,7 @@ class Task(Base):
     done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     priority: Mapped[str] = mapped_column(String(10), default="medium", server_default="medium", )
     owner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("users.id"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     tags: Mapped[list["Tag"]] = relationship("Tag", secondary=task_tags, back_populates="tasks")
@@ -33,6 +33,9 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String, nullable=False)
+
+    tasks: Mapped[list["Task"]] = relationship(cascade="all, delete-orphan")
+    tags: Mapped[list["Tag"]] = relationship(cascade="all, delete-orphan")
 
 class Tag(Base):
     __tablename__ = "tags"

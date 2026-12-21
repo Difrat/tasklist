@@ -22,3 +22,11 @@ class UserRepository:
 
   def get_by_id(self, user_id: int) -> models.User | None:
     return self.db.get(models.User, user_id)
+
+  def update_password(self, user: models.User, new_password_hash: str) -> None:
+     user.password_hash = new_password_hash
+     self.db.commit()
+
+  def delete_user(self, user: models.User) -> None:
+     self.db.delete(user)
+     self.db.commit()

@@ -1,4 +1,4 @@
-import type { Tag, Task, TaskStats, TokenOut, User, TaskPriority, SortBy, } from "./types";
+import type { Tag, Task, TaskStats, TokenOut, User, TaskPriority, SortBy } from "./types";
 
 const API_URL =
   import.meta.env.VITE_API_URL ??
@@ -34,7 +34,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     if (response.status === 429) {
       throw new Error("Слишком много запросов. Подождите немного и попробуйте снова.");
     }
-    if (response.status === 401 && path !== "/auth/login") {
+
+    const isPasswordCheckEndpoint =
+      path === "/auth/login" ||
+      path === "/auth/change_password" ||
+      (path === "/auth/me" && options.method === "DELETE");
+
+    if (response.status === 401 && !isPasswordCheckEndpoint) {
       setStoredToken(null);
       window.dispatchEvent(new Event("auth:unauthorized"));
     }
@@ -75,8 +81,26 @@ export const api = {
 
   getMe: () => request<User>("/auth/me"),
 
+  changePassword: async (current_password: string, new_password: string) => {
+    const data = await request<TokenOut | null>("/auth/change_password", {
+      method: "PATCH",
+      body: JSON.stringify({ current_password, new_password }),
+    });
+    if (data?.access_token) {
+      setStoredToken(data.access_token);
+    }
+  },
+
+  deleteAccount: async (password: string) => {
+    await request<void>("/auth/me", {
+      method: "DELETE",
+      body: JSON.stringify({ password }),
+    });
+    setStoredToken(null);
+  },
+
   // Задачи и статистика
-  getTasks:(params?: { done?: boolean; search?: string; tag?: string; priority?: TaskPriority; sort_by?: SortBy }) => {
+  getTasks: (params?: { done?: boolean; search?: string; tag?: string; priority?: TaskPriority; sort_by?: SortBy }) => {
     const query = new URLSearchParams();
     if (params?.priority) query.set("priority", params.priority);
     if (params?.sort_by) query.set("sort_by", params.sort_by);
@@ -92,13 +116,13 @@ export const api = {
   createTask: (title: string, tagIds: number[] = [], priority: TaskPriority = "medium") =>
     request<Task>("/tasks", {
       method: "POST",
-      body: JSON.stringify({ title, done: false, tag_ids: tagIds, priority: priority }),
+      body: JSON.stringify({ title, done: false, tag_ids: tagIds, priority }),
     }),
 
   toggleTask: (taskId: number) =>
     request<Task>(`/tasks/${taskId}/toggle`, { method: "PATCH" }),
 
-  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[], priority?: TaskPriority }) =>
+  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[]; priority?: TaskPriority }) =>
     request<Task>(`/tasks/${taskId}`, {
       method: "PATCH",
       body: JSON.stringify(payload),

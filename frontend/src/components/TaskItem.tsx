@@ -9,7 +9,7 @@ interface TaskItemProps {
   onToggle: (taskId: number) => Promise<void>;
   onUpdateTags: (taskId: number, tagIds: number[]) => Promise<void>;
   onDelete: (taskId: number) => Promise<void>;
-  onUpdatePriority: (taskId: number, priority: TaskPriority) => Promise<void>
+  onUpdatePriority: (taskId: number, priority: TaskPriority) => Promise<void>;
 }
 
 export function TaskItem({
@@ -32,43 +32,57 @@ export function TaskItem({
   }
 
   return (
-    <div className="matte-card rounded-2xl p-4 space-y-3 transition">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => void onToggle(task.id)}
-            aria-label="Переключить статус задачи"
-            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition cursor-pointer ${
-              task.done
-                ? "bg-[var(--itten-sage)] text-white"
-                : "matte-inset hover:border-[var(--itten-sage)]"
-            }`}
-          >
-            {task.done && "✓"}
-          </button>
+    <div className="relative">
+      {/* Чекбокс вынесен из-под opacity карточки, поэтому всегда остаётся на 100% ярким */}
+      <button
+        type="button"
+        onClick={() => void onToggle(task.id)}
+        aria-label="Переключить статус задачи"
+        className={`absolute left-4 top-6 z-10 w-6 h-6 rounded-lg flex items-center justify-center transition cursor-pointer ${
+          task.done
+            ? "bg-[var(--itten-sage)] text-white shadow-sm"
+            : "matte-inset hover:border-[var(--itten-sage)]"
+        }`}
+      >
+        {task.done && "✓"}
+      </button>
 
-          <div className="min-w-0 space-y-1.5">
-            <p
-              className={`text-sm font-medium truncate ${
-                task.done ? "line-through text-[var(--text-muted)]" : ""
-              }`}
-            >
+      {/* Вся карточка целиком (фон, рамка, тени, текст, теги, кнопка удаления) контрастно угасает */}
+      <div
+        className={`matte-card rounded-2xl p-4 pl-13.5 space-y-3 transition-opacity duration-200 ${
+          task.done ? "opacity-30" : "opacity-100"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 space-y-1.5 flex-1">
+            <p className="text-sm font-medium truncate">
               {task.title}
             </p>
 
-            {/* Прикреплённые теги (со снятием в 1 клик) + кнопка редактирования тегов */}
+            {/* Прикреплённые теги + селект приоритета */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <select
-                value={task.priority}
-                onChange={(e) => void onUpdatePriority(task.id, e.target.value as TaskPriority)}
-                aria-label="Приоритет задачи"
-                className="matte-inset px-2.5 py-1.5 rounded-xl text-xs font-medium outline-none cursor-pointer"
-              >
-                <option value="low">Низкий</option>
-                <option value="medium">Средний</option>
-                <option value="high">Высокий</option>
+              <div className="relative flex items-center">
+                <select
+                  value={task.priority}
+                  onChange={(e) => void onUpdatePriority(task.id, e.target.value as TaskPriority)}
+                  aria-label="Приоритет задачи"
+                  className="matte-inset appearance-none pl-3 pr-7 py-1.5 rounded-xl text-xs font-medium outline-none cursor-pointer"
+                >
+                  <option value="low">Низкий</option>
+                  <option value="medium">Средний</option>
+                  <option value="high">Высокий</option>
                 </select>
+                <svg
+                  className="w-3 h-3 pointer-events-none absolute right-2 opacity-75"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+
               {task.tags.map((tag) => {
                 const style = getTagStyle(tag.id, dark);
                 return (
@@ -106,49 +120,52 @@ export function TaskItem({
               )}
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => void onDelete(task.id)}
+            aria-label="Удалить задачу"
+            className="matte-inset px-2.5 py-1.5 rounded-xl text-xs text-[var(--text-muted)] hover:text-[var(--itten-terracotta)] shrink-0 cursor-pointer"
+          >
+            ✕
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void onDelete(task.id)}
-          aria-label="Удалить задачу"
-          className="matte-inset px-2.5 py-1.5 rounded-xl text-xs text-[var(--text-muted)] hover:text-[var(--itten-terracotta)] shrink-0 cursor-pointer"
-        >
-          ✕
-        </button>
+        {/* Выпадающая панель выбора тегов для существующей задачи */}
+        {editingTags && (
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
+            {allTags.map((tag) => {
+              const attached = task.tags.some((t) => t.id === tag.id);
+              const style = getTagStyle(tag.id, dark);
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => void handleToggleTaskTag(tag.id)}
+                  style={
+                    attached
+                      ? {
+                          backgroundColor: style.bg,
+                          color: style.text,
+                          borderColor: style.border,
+                        }
+                      : undefined
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                    attached ? "" : "matte-inset border-transparent text-[var(--text-muted)]"
+                  }`}
+                >
+                  {attached ? "✓ " : "+ "}#{tag.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
-
-      {/* Выпадающая панель выбора тегов для существующей задачи */}
-      {editingTags && (
-        <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
-          {allTags.map((tag) => {
-            const attached = task.tags.some((t) => t.id === tag.id);
-            const style = getTagStyle(tag.id, dark);
-            return (
-              <button
-                key={tag.id}
-                type="button"
-                onClick={() => void handleToggleTaskTag(tag.id)}
-                style={
-                  attached
-                    ? {
-                        backgroundColor: style.bg,
-                        color: style.text,
-                        borderColor: style.border,
-                      }
-                    : undefined
-                }
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
-                  attached ? "" : "matte-inset border-transparent text-[var(--text-muted)]"
-                }`}
-              >
-                {attached ? "✓ " : "+ "}#{tag.name}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
+
+
+
 

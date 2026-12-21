@@ -94,3 +94,18 @@ class TaskStatsOut(BaseModel):
     completed: int
     active: int
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=8, max_length=128)
+    new_password: str = Field(min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Password cannot be blank")
+        if len(value.encode()) > 72:
+            raise ValueError("Password is longer than 72 bytes")
+        return value
+
+class AccountDelete(BaseModel):
+    password: str = Field(min_length=8, max_length=128)

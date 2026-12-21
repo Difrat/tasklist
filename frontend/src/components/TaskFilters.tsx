@@ -31,7 +31,7 @@ export function TaskFilters({
   onPriorityChange,
   sortBy,
   onSortByChange,
-}: TaskFiltersProps)  {
+}: TaskFiltersProps) {
   return (
     <div className="matte-card rounded-2xl p-5 space-y-4">
       <div className="flex flex-col sm:flex-row gap-3">
@@ -105,7 +105,8 @@ export function TaskFilters({
           })}
         </div>
       )}
-      {/* Фильтр по приоритету и сортировка */}
+
+      {/* Фильтр по приоритету и выровненная сортировка */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-[var(--text-muted)] mr-1">Приоритет:</span>
@@ -134,18 +135,30 @@ export function TaskFilters({
 
         <div className="flex items-center gap-2">
           <span className="text-xs text-[var(--text-muted)]">Сортировка:</span>
-          <select
-            value={sortBy}
-            onChange={(e) => onSortByChange(e.target.value as SortBy)}
-            aria-label="Сортировка задач"
-            className="matte-inset px-3 py-1 rounded-lg text-xs font-medium outline-none cursor-pointer"
-          >
-            <option value="id">По дате</option>
-            <option value="priority">По приоритету</option>
-          </select>
+          <div className="relative flex items-center">
+            <select
+              value={sortBy}
+              onChange={(e) => onSortByChange(e.target.value as SortBy)}
+              aria-label="Сортировка задач"
+              className="matte-inset appearance-none pl-3.5 pr-8 py-1.5 rounded-lg text-xs font-medium outline-none focus:ring-2 focus:ring-[var(--itten-plum)] cursor-pointer"
+            >
+              <option value="id">По дате</option>
+              <option value="priority">По приоритету</option>
+            </select>
+            <svg
+              className="w-3.5 h-3.5 pointer-events-none absolute right-2.5 opacity-75"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
 
