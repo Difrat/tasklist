@@ -26,6 +26,7 @@ export default function App() {
 
   const [selectedPriority, setSelectedPriority] = useState<TaskPriority | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>("id");
+  const [overdueOnly, setOverdueOnly] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -41,6 +42,7 @@ export default function App() {
           tag: selectedTag || undefined,
           priority: selectedPriority || undefined,
           sort_by: sortBy,
+          overdue_only: overdueOnly || undefined,
         }),
         api.getStats(),
         api.getTags(),
@@ -51,7 +53,7 @@ export default function App() {
     } catch (err) {
       console.error("Ошибка загрузки данных:", err);
     }
-  }, [status, search, selectedTag, selectedPriority, sortBy]);
+  }, [status, search, selectedTag, selectedPriority, sortBy, overdueOnly]);
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -81,8 +83,13 @@ export default function App() {
     }
   }, [user, loadDashboardData]);
 
-  async function handleCreateTask(title: string, tagIds: number[], priority: TaskPriority) {
-    await api.createTask(title, tagIds, priority);
+  async function handleCreateTask(
+    title: string,
+    tagIds: number[],
+    priority: TaskPriority,
+    dueDate: string | null
+  ) {
+    await api.createTask(title, tagIds, priority, dueDate);
     await loadDashboardData();
   }
 
@@ -104,6 +111,11 @@ export default function App() {
 
   async function handleUpdateTaskPriority(taskId: number, priority: TaskPriority) {
     await api.updateTask(taskId, { priority });
+    await loadDashboardData();
+  }
+
+  async function handleUpdateTaskDueDate(taskId: number, dueDate: string | null) {
+    await api.updateTask(taskId, { due_date: dueDate });
     await loadDashboardData();
   }
 
@@ -217,6 +229,8 @@ export default function App() {
           onPriorityChange={setSelectedPriority}
           sortBy={sortBy}
           onSortByChange={setSortBy}
+          overdueOnly={overdueOnly}
+          onOverdueOnlyChange={setOverdueOnly}
         />
 
         {/* Список задач */}
@@ -236,6 +250,7 @@ export default function App() {
                 onDelete={handleDeleteTask}
                 dark={dark}
                 onUpdatePriority={handleUpdateTaskPriority}
+                onUpdateDueDate={handleUpdateTaskDueDate}
               />
             ))
           )}

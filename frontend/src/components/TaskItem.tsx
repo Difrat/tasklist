@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Tag, Task, TaskPriority } from "../types";
 import { getTagStyle } from "../utils/tagColors";
+import { DueCountdown } from "./DueCountdown";
 
 interface TaskItemProps {
   task: Task;
@@ -10,6 +11,17 @@ interface TaskItemProps {
   onUpdateTags: (taskId: number, tagIds: number[]) => Promise<void>;
   onDelete: (taskId: number) => Promise<void>;
   onUpdatePriority: (taskId: number, priority: TaskPriority) => Promise<void>;
+  onUpdateDueDate: (taskId: number, dueDate: string | null) => Promise<void>;
+}
+
+function toDatetimeLocalValue(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours()
+  )}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
 export function TaskItem({
@@ -20,8 +32,11 @@ export function TaskItem({
   onUpdateTags,
   onDelete,
   onUpdatePriority,
+  onUpdateDueDate,
 }: TaskItemProps) {
   const [editingTags, setEditingTags] = useState(false);
+  const [editingDue, setEditingDue] = useState(false);
+  const [dueDraft, setDueDraft] = useState(() => toDatetimeLocalValue(task.due_date));
 
   async function handleToggleTaskTag(tagId: number) {
     const currentIds = task.tags.map((t) => t.id);
@@ -31,9 +46,14 @@ export function TaskItem({
     await onUpdateTags(task.id, nextIds);
   }
 
+  async function handleSaveDue() {
+    const nextIso = dueDraft ? new Date(dueDraft).toISOString() : null;
+    await onUpdateDueDate(task.id, nextIso);
+    setEditingDue(false);
+  }
+
   return (
     <div className="relative">
-      {/* Чекбокс вынесен из-под opacity карточки, поэтому всегда остаётся на 100% ярким */}
       <button
         type="button"
         onClick={() => void onToggle(task.id)}
@@ -47,7 +67,6 @@ export function TaskItem({
         {task.done && "✓"}
       </button>
 
-      {/* Вся карточка целиком (фон, рамка, тени, текст, теги, кнопка удаления) контрастно угасает */}
       <div
         className={`matte-card rounded-2xl p-4 pl-13.5 space-y-3 transition-opacity duration-200 ${
           task.done ? "opacity-30" : "opacity-100"
@@ -55,11 +74,8 @@ export function TaskItem({
       >
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 space-y-1.5 flex-1">
-            <p className="text-sm font-medium truncate">
-              {task.title}
-            </p>
+            <p className="text-sm font-medium truncate">{task.title}</p>
 
-            {/* Прикреплённые теги + селект приоритета */}
             <div className="flex flex-wrap items-center gap-1.5">
               <div className="relative flex items-center">
                 <select
@@ -82,6 +98,21 @@ export function TaskItem({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
+
+              {task.due_date && (
+                <DueCountdown dueDate={task.due_date} done={task.done} />
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDueDraft(toDatetimeLocalValue(task.due_date));
+                  setEditingDue((prev) => !prev);
+                }}
+                className="px-2 py-0.5 rounded-md text-[11px] text-[var(--text-muted)] hover:text-[var(--text-main)] matte-inset cursor-pointer"
+              >
+                {editingDue ? "Закрыть" : task.due_date ? "срок" : "+ срок"}
+              </button>
 
               {task.tags.map((tag) => {
                 const style = getTagStyle(tag.id, dark);
@@ -131,7 +162,37 @@ export function TaskItem({
           </button>
         </div>
 
-        {/* Выпадающая панель выбора тегов для существующей задачи */}
+        {editingDue && (
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2">
+            <input
+              type="datetime-local"
+              step={1}
+              value={dueDraft}
+              onChange={(e) => setDueDraft(e.target.value)}
+              className="matte-inset px-2.5 py-1 rounded-lg text-xs outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => void handleSaveDue()}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium text-white bg-[var(--itten-sage)] cursor-pointer"
+            >
+              Сохранить
+            </button>
+            {task.due_date && (
+              <button
+                type="button"
+                onClick={() => {
+                  void onUpdateDueDate(task.id, null);
+                  setEditingDue(false);
+                }}
+                className="px-2.5 py-1 rounded-lg text-xs text-[var(--itten-terracotta)] matte-inset cursor-pointer"
+              >
+                Сбросить
+              </button>
+            )}
+          </div>
+        )}
+
         {editingTags && (
           <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap gap-1.5">
             {allTags.map((tag) => {
@@ -165,7 +226,4 @@ export function TaskItem({
     </div>
   );
 }
-
-
-
 

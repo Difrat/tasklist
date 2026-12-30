@@ -36,7 +36,8 @@ def get_tasks(
     service: TaskService = Depends(get_task_service),
     current_user: models.User = Depends(get_current_user),
     priority: TaskPriority | None = None,
-    sort_by: Literal["id", "priority"] = "id",
+    sort_by: Literal["id", "priority","due_date"] = "id",
+    overdue_only: bool = False,
     
 ):
     return service.get_all(
@@ -48,6 +49,7 @@ def get_tasks(
         tag=tag,
         priority=priority,
         sort_by=sort_by,
+        overdue_only=overdue_only
     )
  
 @router.get("/stats", response_model=TaskStatsOut)

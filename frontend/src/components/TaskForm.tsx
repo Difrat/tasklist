@@ -5,7 +5,12 @@ import { getTagStyle } from "../utils/tagColors";
 interface TaskFormProps {
   tags: Tag[];
   dark: boolean;
-  onCreateTask: (title: string, tagIds: number[], priority: TaskPriority) => Promise<void>;
+  onCreateTask: (
+    title: string,
+    tagIds: number[],
+    priority: TaskPriority,
+    dueDate: string | null
+  ) => Promise<void>;
   onCreateTag: (name: string) => Promise<Tag>;
   onDeleteTag: (tagId: number) => Promise<void>;
 }
@@ -23,6 +28,7 @@ export function TaskForm({
   const [submitting, setSubmitting] = useState(false);
   const [addingTag, setAddingTag] = useState(false);
   const [priority, setPriority] = useState<TaskPriority>("medium");
+  const [dueInput, setDueInput] = useState("");
 
   function toggleTag(id: number) {
     setSelectedTagIds((prev) =>
@@ -36,10 +42,12 @@ export function TaskForm({
     if (!trimmed) return;
     setSubmitting(true);
     try {
-      await onCreateTask(trimmed, selectedTagIds, priority);
+      const dueIso = dueInput ? new Date(dueInput).toISOString() : null;
+      await onCreateTask(trimmed, selectedTagIds, priority, dueIso);
       setTitle("");
       setSelectedTagIds([]);
       setPriority("medium");
+      setDueInput("");
     } finally {
       setSubmitting(false);
     }
@@ -65,7 +73,7 @@ export function TaskForm({
 
   return (
     <div className="matte-card rounded-2xl p-6 space-y-4">
-      <form onSubmit={handleAddTask} className="flex gap-3">
+      <form onSubmit={handleAddTask} className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex items-center">
           <select
             value={priority}
@@ -96,10 +104,21 @@ export function TaskForm({
           placeholder="Новая задача..."
           className="matte-inset flex-1 px-4 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--itten-sage)]"
         />
+
+        <input
+          type="datetime-local"
+          step={1}
+          value={dueInput}
+          onChange={(e) => setDueInput(e.target.value)}
+          aria-label="Дедлайн задачи"
+          title="Дедлайн (необязательно)"
+          className="matte-inset px-3 py-2.5 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[var(--itten-sage)] cursor-pointer"
+        />
+
         <button
           type="submit"
           disabled={submitting || !title.trim()}
-          className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--itten-terracotta)] hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+          className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--itten-terracotta)] hover:opacity-95 transition disabled:opacity-50 cursor-pointer shrink-0"
         >
           + Добавить
         </button>

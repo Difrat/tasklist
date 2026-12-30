@@ -1,5 +1,6 @@
 export type TaskPriority = "low" | "medium" | "high";
-export type SortBy = "id" | "priority";
+export type SortBy = "id" | "priority" | "due_date";
+
 
 
 
@@ -24,6 +25,9 @@ export interface Task {
   done: boolean;
   priority: TaskPriority;
   tags: Tag[];
+  due_date: string | null;
+  completed_at: string | null;
+  is_overdue: boolean;
 }
 
 export interface TaskStats {

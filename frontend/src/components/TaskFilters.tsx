@@ -16,6 +16,8 @@ interface TaskFiltersProps {
   onPriorityChange: (priority: TaskPriority | null) => void;
   sortBy: SortBy;
   onSortByChange: (sortBy: SortBy) => void;
+  overdueOnly: boolean;
+  onOverdueOnlyChange: (value: boolean) => void;
 }
 
 export function TaskFilters({
@@ -31,6 +33,8 @@ export function TaskFilters({
   onPriorityChange,
   sortBy,
   onSortByChange,
+  overdueOnly,
+  onOverdueOnlyChange,
 }: TaskFiltersProps) {
   return (
     <div className="matte-card rounded-2xl p-5 space-y-4">
@@ -106,7 +110,7 @@ export function TaskFilters({
         </div>
       )}
 
-      {/* Фильтр по приоритету и выровненная сортировка */}
+      {/* Фильтр по приоритету, просроченным и сортировка */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-[var(--text-muted)] mr-1">Приоритет:</span>
@@ -131,6 +135,18 @@ export function TaskFilters({
               {item.label}
             </button>
           ))}
+
+          <button
+            type="button"
+            onClick={() => onOverdueOnlyChange(!overdueOnly)}
+            className={`ml-1 px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+              overdueOnly
+                ? "bg-[var(--itten-terracotta)] text-white"
+                : "matte-inset text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            }`}
+          >
+            Просроченные
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -144,6 +160,7 @@ export function TaskFilters({
             >
               <option value="id">По дате</option>
               <option value="priority">По приоритету</option>
+              <option value="due_date">По дедлайну</option>
             </select>
             <svg
               className="w-3.5 h-3.5 pointer-events-none absolute right-2.5 opacity-75"
@@ -160,5 +177,6 @@ export function TaskFilters({
     </div>
   );
 }
+
 
 
