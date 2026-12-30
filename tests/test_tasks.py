@@ -1,8 +1,18 @@
 import pytest
+from datetime import datetime, timezone, timedelta
+from time import sleep
  
 from helpers import register_and_login
  
- 
+
+
+time_now = datetime.now(timezone.utc)
+   
+past_time = (time_now - timedelta(days=1)).isoformat()
+now = time_now.isoformat()
+next_time = (time_now + timedelta(days=1)).isoformat()
+double_next_time = (time_now + timedelta(days=2)).isoformat()
+
 def test_create_task(client):
   headers = register_and_login(client, "alice@example.com", "qwerty123")
  
@@ -191,4 +201,75 @@ def test_sort_tasks_by_priority(client):
     response = client.get("/tasks", params = {"sort_by": "priority"}, headers=alice)
     assert response.status_code == 200
     assert [task["priority"] for task in response.json()] == ["high", "medium", "low"]
+
+def test_due_date(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+   create_task = client.post("/tasks", json={"title": "Купить молоко", "done": False, "due_date": "2026-12-31"}, headers=alice)
+   assert create_task.status_code == 201
+   task_id = create_task.json()["id"]
+
+   response = client.get("/tasks", headers=alice)
+   assert response.status_code == 200
+   assert datetime.fromisoformat(response.json()[0]["due_date"].replace("Z", "+00:00")) == datetime(2026,12,31,0,0, tzinfo=timezone.utc)
+
+   response = client.patch(f"/tasks/{task_id}", json={"due_date": None}, headers=alice)
+   assert response.status_code == 200
+   assert response.json()["due_date"] is None
+
+def test_completed_at(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+   
+   
+   create_task = client.post("/tasks", json={"title": "Купить молоко", "done": False, "due_date": past_time}, headers=alice)
+   assert create_task.status_code == 201
+   task_id = create_task.json()["id"]
+   assert create_task.json()["completed_at"] is None
+   assert create_task.json()["is_overdue"] is True
+
+   toggle_done = client.patch(f"/tasks/{task_id}/toggle", headers=alice)
+   assert toggle_done.status_code == 200
+   assert toggle_done.json()["is_overdue"] is False 
+
+   completed_raw = toggle_done.json()["completed_at"]
+   completed_dt = datetime.fromisoformat(completed_raw.replace("Z", "+00:00"))
+   assert completed_dt <= datetime.now(timezone.utc)
+
+   toggle_undone = client.patch(f"/tasks/{task_id}/toggle", headers=alice)
+   assert toggle_undone.status_code == 200
+   assert toggle_undone.json()["completed_at"] is None
+
+def test_sort_by_due_date(client):
+   alice = register_and_login(client, "alice@mail.com", 'qwerty123alice')
+
+
+   client.post("/tasks", json={"title": "Купить бананы", "done": False, "due_date": now}, headers=alice)
+   client.post("/tasks", json={"title": "Без срока", "done": False, "due_date": None}, headers=alice)
+   client.post("/tasks", json={"title": "Купить молоко", "done": False, "due_date": past_time}, headers=alice)
+   client.post("/tasks", json={"title": "Купить йогурт", "done": False}, headers=alice)
+   client.post("/tasks", json={"title": "Купить мясо", "done": False, "due_date": next_time}, headers=alice)
+   client.post("/tasks", json={"title": "Купить печенья", "done": False, "due_date": double_next_time}, headers=alice)
+
+   response = client.get("/tasks?sort_by=due_date", headers=alice)
+   assert response.status_code == 200
+   assert [i["title"] for i in response.json()] == [
+      "Купить молоко",
+      "Купить бананы",
+      "Купить мясо",
+      "Купить печенья",
+      "Без срока",
+      "Купить йогурт"
+   ]
+
+def test_filter_overdue_only(client):
+    alice = register_and_login(client, "alice@mail.com", "qwerty123alice")
+
+    client.post("/tasks", json={"title": "Просрочена активная", "done": False, "due_date": past_time}, headers=alice)
+    client.post("/tasks", json={"title": "Просрочена выполнена", "done": True, "due_date": past_time}, headers=alice)
+    client.post("/tasks", json={"title": "Будущая", "done": False, "due_date": next_time}, headers=alice)
+    client.post("/tasks", json={"title": "Без срока", "done": False}, headers=alice)
+
+    response = client.get("/tasks", params={"overdue_only": True}, headers=alice)
+    assert response.status_code == 200
+    assert [i["title"] for i in response.json()] == ["Просрочена активная"]
 

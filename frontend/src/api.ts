@@ -100,11 +100,19 @@ export const api = {
   },
 
   // Задачи и статистика
-  getTasks: (params?: { done?: boolean; search?: string; tag?: string; priority?: TaskPriority; sort_by?: SortBy }) => {
+  getTasks: (params?: {
+    done?: boolean;
+    search?: string;
+    tag?: string;
+    priority?: TaskPriority;
+    sort_by?: SortBy;
+    overdue_only?: boolean;
+  }) => {
     const query = new URLSearchParams();
     if (params?.priority) query.set("priority", params.priority);
     if (params?.sort_by) query.set("sort_by", params.sort_by);
     if (params?.done !== undefined) query.set("done", String(params.done));
+    if (params?.overdue_only) query.set("overdue_only", "true");
     if (params?.search) query.set("search", params.search);
     if (params?.tag) query.set("tag", params.tag);
     const qs = query.toString();
@@ -113,16 +121,36 @@ export const api = {
 
   getStats: () => request<TaskStats>("/tasks/stats"),
 
-  createTask: (title: string, tagIds: number[] = [], priority: TaskPriority = "medium") =>
+  createTask: (
+    title: string,
+    tagIds: number[] = [],
+    priority: TaskPriority = "medium",
+    dueDate: string | null = null
+  ) =>
     request<Task>("/tasks", {
       method: "POST",
-      body: JSON.stringify({ title, done: false, tag_ids: tagIds, priority }),
+      body: JSON.stringify({
+        title,
+        done: false,
+        tag_ids: tagIds,
+        priority,
+        due_date: dueDate,
+      }),
     }),
 
   toggleTask: (taskId: number) =>
     request<Task>(`/tasks/${taskId}/toggle`, { method: "PATCH" }),
 
-  updateTask: (taskId: number, payload: { title?: string; done?: boolean; tag_ids?: number[]; priority?: TaskPriority }) =>
+  updateTask: (
+    taskId: number,
+    payload: {
+      title?: string;
+      done?: boolean;
+      tag_ids?: number[];
+      priority?: TaskPriority;
+      due_date?: string | null;
+    }
+  ) =>
     request<Task>(`/tasks/${taskId}`, {
       method: "PATCH",
       body: JSON.stringify(payload),

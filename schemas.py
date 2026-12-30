@@ -1,9 +1,18 @@
-from pydantic import BaseModel, EmailStr, field_validator, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, field_validator, Field, ConfigDict, computed_field
 from typing import Literal
+from datetime import datetime, tzinfo, timezone
 
 
 
 TaskPriority = Literal["low", "medium", "high"]
+
+def _ensure_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
 
 class TagCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
@@ -21,6 +30,7 @@ class TaskCreate(BaseModel):
     done: bool = False
     tag_ids: list[int] = []
     priority: TaskPriority = "medium"
+    due_date: datetime | None = None
 
 
     @field_validator("title", mode="before")
@@ -32,6 +42,11 @@ class TaskCreate(BaseModel):
             return value.strip()
 
         return value
+
+    @field_validator("due_date")
+    @classmethod
+    def validate_due_date(cls, value: datetime) -> datetime | None:
+        return _ensure_utc(value)
 
 
 class TaskUpdate(BaseModel):
@@ -39,6 +54,7 @@ class TaskUpdate(BaseModel):
     done: bool | None = None
     tag_ids: list[int] | None = None
     priority: TaskPriority | None = None
+    due_date: datetime | None = None
 
     @field_validator("title", mode="before")
     @classmethod
@@ -49,6 +65,11 @@ class TaskUpdate(BaseModel):
             return value.strip()
     
         return value
+
+    @field_validator("due_date")
+    @classmethod
+    def timezone_utc(cls, value: datetime) -> datetime | None:
+        return _ensure_utc(value)
 
 
 class Task(BaseModel):
@@ -57,8 +78,17 @@ class Task(BaseModel):
     done: bool = False
     priority: TaskPriority
     tags: list[TagOut] = []
+    due_date: datetime | None = None
+    completed_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+    @computed_field
+    @property
+    def is_overdue(self) -> bool:
+        return (not self.done and 
+                self.due_date is not None 
+                and self.due_date < datetime.now(timezone.utc))
 
 
 class UserCreate(BaseModel):
@@ -87,6 +117,7 @@ class UserOut(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    
 
 
 class TaskStatsOut(BaseModel):
